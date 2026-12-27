@@ -5,3 +5,5 @@ FT-003 e FT-004 · [solicitação integral](../.ia.rules/state/requests/RCF-2/is
 O destino escolhido para este caso é [Publicados](https://github.com/Publicados), conforme o [adendo](../.ia.rules/state/requests/RCF-2/adendo-01.md). Registrar a organização no perfil de implantação. Não alterar o hub neste escopo.
 
 [Recuperação e portabilidade](../.ia.rules/state/requests/RCF-2/adendo-02.md) exigem seleção de projeto por configuração e transporte alternativo. Para efeito de resultado ambíguo, reconciliar o destino antes de tentar outro método. Identidade, autorização, integridade e ausência de concorrência permanecem obrigatórias em todas as rotas.
+
+O [adendo de publicação](../.ia.rules/state/requests/RCF-2/adendo-03.md) exige acionar a entrega no destino após a réplica confirmada. No perfil Pages o padrão é publicar, com desligamento explícito e verificável. No perfil de artefatos privados é proibido publicar no Pages.

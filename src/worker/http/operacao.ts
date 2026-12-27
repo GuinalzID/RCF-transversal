@@ -4,6 +4,12 @@ import { chamar, exige, iso, digest } from "../ambiente";
 import { validar } from "../../sdk/validacao";
 import { centavosBRL } from "../../dominio/cambio";
 import { cotar, conversaoValida } from "../ptax";
+
+// O perfil anterior parava a busca depois de inferir recusa por ausência.
+// Incluí-la em revisão permite recuperar a cobrança sem reabrir o contrato às cegas.
+const reverAvulso = `(a.falhas>=6 OR a.proxima='9999-12-31T00:00:00.000Z') AND (a.falhas>=6 OR (
+  a.cobranca IS NULL AND EXISTS (SELECT 1 FROM contratos c
+    WHERE c.produto=a.produto AND c.id=a.contrato AND c.estado='recusado')))`;
 /** Administração em audiência própria, por produto, sem acesso implícito a outros ambientes. */
 export async function operar(c: Privado, acao: string, url: URL, v: unknown) {
   const { e, s, produto, p, agora } = c,
@@ -29,7 +35,10 @@ export async function operar(c: Privado, acao: string, url: URL, v: unknown) {
         .bind(produto, antes),
       db
         .prepare(
-          "SELECT estado,count(*) AS quantidade FROM eventos WHERE ambiente=? AND provedor=? AND conta=? AND json_extract(dados,'$.produto')=? AND estado!='aplicado' GROUP BY estado",
+          `SELECT estado,count(*) AS quantidade FROM (
+            SELECT estado FROM eventos WHERE ambiente=?1 AND provedor=?2 AND conta=?3 AND CASE WHEN json_valid(dados) THEN json_extract(dados,'$.produto') END=?4 AND estado!='aplicado'
+            UNION ALL SELECT 'revisao' FROM avulsos a WHERE ambiente=?1 AND provedor=?2 AND conta=?3 AND produto=?4 AND ${reverAvulso}
+          ) GROUP BY estado`,
         )
         .bind(e.AMBIENTE, p.provedor, p.conta, produto),
     ]);
@@ -63,10 +72,10 @@ export async function operar(c: Privado, acao: string, url: URL, v: unknown) {
     );
     const instante = iso(agora);
     // A revisão só recoloca registros já autenticados na fila. A concessão segue a rotina comum.
-    const [r] = await db.batch([
+    const [r, avulsos] = await db.batch([
       db
         .prepare(
-          "UPDATE eventos SET estado='pendente',tentativas=0,proxima_tentativa=? WHERE ambiente=? AND provedor=? AND conta=? AND evento IN (SELECT evento FROM eventos WHERE ambiente=? AND provedor=? AND conta=? AND json_extract(dados,'$.produto')=? AND estado='revisao' ORDER BY recebido LIMIT 10) AND estado='revisao'",
+          "UPDATE eventos SET estado='pendente',tentativas=0,proxima_tentativa=? WHERE ambiente=? AND provedor=? AND conta=? AND evento IN (SELECT evento FROM eventos WHERE ambiente=? AND provedor=? AND conta=? AND CASE WHEN json_valid(dados) THEN json_extract(dados,'$.produto') END=? AND estado='revisao' ORDER BY proxima_tentativa,recebido LIMIT 10) AND estado='revisao'",
         )
         .bind(
           instante,
@@ -78,13 +87,22 @@ export async function operar(c: Privado, acao: string, url: URL, v: unknown) {
           p.conta,
           produto,
         ),
+      // A revisão de uma busca não cria pagamento. O limite de dez é
+      // compartilhado com os eventos reabertos na instrução anterior.
+      db
+        .prepare(
+          `UPDATE avulsos SET falhas=0,proxima=? WHERE produto=? AND contrato IN
+        (SELECT contrato FROM avulsos a WHERE produto=? AND ambiente=? AND provedor=? AND conta=?
+        AND ${reverAvulso} ORDER BY proxima,contrato LIMIT (10-changes()))`,
+        )
+        .bind(instante, produto, produto, e.AMBIENTE, p.provedor, p.conta),
       db
         .prepare(
           "INSERT INTO auditoria(produto,ator,acao,motivo,instante) VALUES(?,?,?,?,?)",
         )
         .bind(produto, s.titular, acao, v.motivo, instante),
     ]);
-    return { reagendados: r.meta.changes };
+    return { reagendados: r.meta.changes + avulsos.meta.changes };
   }
   exige(
     v && typeof v === "object" && "oferta" in v && validar("Oferta", v.oferta),

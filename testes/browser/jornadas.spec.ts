@@ -28,6 +28,9 @@ test("tema, conta, compra e cancelamento com preservação do ciclo", async ({
   await botao("Revisar oferta").click();
   await botao("Aceitar e continuar").click();
   await expect(page.getByText("Aguardando confirmação")).toBeVisible();
+  await expect(
+    page.getByText(/simula a confirmação sem fazer uma cobrança/),
+  ).toBeVisible();
   await botao("Simular pagamento confirmado").click();
   await botao("Recibos e privacidade").click();
   await botao("Confirmar solicitação").click();
@@ -45,7 +48,7 @@ test("administração isolada", async ({ page }) => {
   await page.getByLabel(/Justificativa/).fill("Revisão do lote recebido");
   await page.getByRole("button", { name: "Reagendar verificação" }).click();
   await expect(page.getByRole("status")).toContainText(
-    "Eventos reagendados em caderno · 1",
+    "Verificações reagendadas em caderno · 1",
   );
   await expect(page.getByText(/Em processamento/)).toBeVisible();
   await expect(

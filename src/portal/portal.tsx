@@ -59,6 +59,7 @@ export function Portal({ sessao: s }: { sessao?: SessaoWeb }) {
   const [pedido, solicitar] = useState("copia"),
     [protocolo, registrar] = useState("");
   const [url, destino] = useState(""),
+    [referencia, identificar] = useState(""),
     [chave, intencao] = useState("");
   const cliente = useMemo(
     () =>
@@ -136,6 +137,8 @@ export function Portal({ sessao: s }: { sessao?: SessaoWeb }) {
     if (cliente && produto.id === x.id) void executar(carregar);
   }
   async function comprar() {
+    destino("");
+    identificar("");
     if (cliente && oferta) {
       const r = await cliente.criarContratacao(
         {
@@ -152,11 +155,14 @@ export function Portal({ sessao: s }: { sessao?: SessaoWeb }) {
           "Resultado não confirmado. Consulte os contratos antes de tentar novamente.",
         );
       }
+      identificar(r.tipo === "sucesso" ? r.dados.contratacao : r.operacao);
       if (r.tipo === "sucesso") destino(r.dados.checkout);
     }
     navegar("pendente");
   }
   async function encerrar() {
+    destino("");
+    identificar("");
     if (cliente && contrato) {
       const r = await cliente.cancelarAssinatura(
         contrato.id,
@@ -315,6 +321,9 @@ export function Portal({ sessao: s }: { sessao?: SessaoWeb }) {
                       <p>
                         {c.situacao} · Renovação {c.renovacao}
                       </p>
+                      <p>
+                        Referência <code>{c.id}</code>
+                      </p>
                       {c.proximaCobranca && (
                         <p>Próxima cobrança em {data(c.proximaCobranca)}</p>
                       )}
@@ -411,9 +420,15 @@ export function Portal({ sessao: s }: { sessao?: SessaoWeb }) {
         <section class={css.painel}>
           <h2>Aguardando confirmação</h2>
           <p>
-            O acesso atual está preservado. Consulte a situação antes de iniciar
-            outro pedido.
+            {s
+              ? "Atualize os acessos para conferir a situação. Se já fez o pagamento, não pague de novo enquanto aguarda a confirmação."
+              : "Esta demonstração simula a confirmação sem fazer uma cobrança."}
           </p>
+          {referencia && (
+            <p>
+              Para atendimento, informe a referência <code>{referencia}</code>.
+            </p>
+          )}
           <div class="acoes">
             {url && (
               <a class="botao" href={url} target="_blank" rel="noreferrer">

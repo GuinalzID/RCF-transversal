@@ -28,7 +28,9 @@ O identificador do evento evita processar o mesmo aviso duas vezes. A chave do e
 
 Para [Checkout Pro](mercadopago.md), a busca por intenção substitui as janelas sobrepostas do perfil genérico. Conferir separadamente a fila de consultas financeiras e a de aplicação dos eventos recebidos.
 
-No painel de administração, confira **produto e ambiente**. Se houver eventos em revisão, descreva o motivo sem dados pessoais e selecione **Reagendar verificação**. O servidor exige papel administrativo, autenticação forte e confirmação do ambiente. Até dez entregas já registradas voltam à fila. A ação registra o motivo e informa a quantidade. Uma pendência em processamento ainda precisa ser conferida. Na demonstração o efeito é local e desaparece ao recarregar.
+No painel de administração, confira **produto e ambiente**. Se houver itens em revisão, descreva o motivo sem dados pessoais e selecione **Reagendar verificação**. O servidor exige papel administrativo, autenticação forte e confirmação do ambiente. Até dez itens voltam à fila por vez, primeiro os eventos registrados e depois as consultas avulsas. A ação registra o motivo e informa a quantidade. A concessão continua condicionada à confirmação financeira e à aplicação do evento. Na demonstração o efeito é local e desaparece ao recarregar.
+
+Antes de atualizar o Worker completo, aplicar também a migração `0004-rodadas.sql`. Uma falha de produto deixa o cursor intacto e registra `falha-conciliacao`. Conferir configuração, disponibilidade do serviço e avanço na rodada seguinte. Na reversão do Worker, preservar a tabela e os índices adicionais.
 
 - **Timeout de criação** — localizar a intenção pelo protocolo antes de iniciar outra chamada externa. Sem resposta conclusiva, manter pendência e registrar revisão.
 - **Cota próxima do limite** — reduzir relatórios, preservar capacidade de receber eventos, acompanhar atrasos. Se a persistência falhar, não enviar confirmação de recebimento.

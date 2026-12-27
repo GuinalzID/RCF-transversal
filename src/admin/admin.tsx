@@ -130,13 +130,13 @@ export function Admin({ sessao: s }: { sessao?: SessaoWeb }) {
         : oferta,
     );
   }
-  /** Recoloca até dez eventos já recebidos na fila. Nenhum crédito é autorizado por esta tela. */
+  /** Recoloca eventos e consultas na fila. Nenhum crédito é autorizado por esta tela. */
   async function reconciliar() {
     if (
       !painel ||
       !pode ||
       !confirm(
-        "Reagendar até 10 eventos de " +
+        "Reagendar até 10 verificações de " +
           produto +
           " em " +
           ambiente +
@@ -173,7 +173,7 @@ export function Admin({ sessao: s }: { sessao?: SessaoWeb }) {
       }
       explicar("");
       informar(
-        "Eventos reagendados em " +
+        "Verificações reagendadas em " +
           produto +
           " · " +
           total +
@@ -431,15 +431,17 @@ export function Admin({ sessao: s }: { sessao?: SessaoWeb }) {
                   : "Em processamento"}
               </p>
             ))}
-            {!painel.divergencias.length && <p>Nenhum evento pendente.</p>}
+            {!painel.divergencias.length && (
+              <p>Nenhuma verificação pendente.</p>
+            )}
             {painel.papel === "admin" &&
               painel.divergencias.some(
                 (x) => x.estado === "revisao" && x.quantidade > 0,
               ) && (
                 <>
                   <p>
-                    Informe o motivo para devolver até dez eventos à fila. O
-                    gestor verificará os dados de cada um.
+                    Informe o motivo para devolver até dez eventos ou consultas
+                    à fila. O gestor verificará os dados de cada um.
                   </p>
                   <button disabled={!pode} onClick={() => void reconciliar()}>
                     Reagendar verificação

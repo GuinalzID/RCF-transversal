@@ -186,7 +186,7 @@ beforeAll(async () => {
       },
     },
   };
-  const sql = ["0001-gestor", "0002-controle", "0003-avulsos"]
+  const sql = ["0001-gestor", "0002-controle", "0003-avulsos", "0004-rodadas"]
     .map((nome) => readFileSync("migracoes/d1/" + nome + ".sql", "utf8"))
     .join("\n")
     .replace(/^--.*$/gm, "")
@@ -575,12 +575,46 @@ it("separa intenção, entrega e crédito. Cancelar preserva acesso. Estorno nã
 }, 30000);
 it("concilia sem segunda compra e guarda cursor apenas depois do registro", async () => {
   const servico = {
-    fetch: async () => Response.json({ eventos: [], proximo: "pagina2" }),
+    fetch: async (req: Request) => {
+      const { produto, cursor } = (await req.json()) as {
+        produto: string;
+        cursor: string | null;
+      };
+      if (produto === "beta") throw Error("sem retorno");
+      if (produto === "amostra") throw Error("pagamento desativado");
+      return Response.json({ eventos: [], proximo: cursor ? null : "pagina2" });
+    },
   };
   await reconciliar({ ...e, PAGAMENTOS: servico });
   expect(
     await e.DB.prepare(
+      "SELECT tentativa FROM rodadas WHERE produto='amostra'",
+    ).first(),
+  ).toBeNull();
+  expect(
+    await e.DB.prepare(
       "SELECT cursor FROM conciliacao WHERE produto='alfa'",
+    ).first("cursor"),
+  ).toBe("pagina2");
+  expect(
+    await e.DB.prepare(
+      "SELECT cursor FROM conciliacao WHERE produto='beta'",
+    ).first(),
+  ).toBeNull();
+  expect(
+    await e.DB.prepare("SELECT acao FROM auditoria WHERE produto='beta'").first(
+      "acao",
+    ),
+  ).toBe("falha-conciliacao");
+  expect(
+    await e.DB.prepare(
+      "SELECT cursor FROM conciliacao WHERE produto='cambio'",
+    ).first("cursor"),
+  ).toBe("pagina2");
+  await reconciliar({ ...e, PAGAMENTOS: servico });
+  expect(
+    await e.DB.prepare(
+      "SELECT cursor FROM conciliacao WHERE produto='gama'",
     ).first("cursor"),
   ).toBe("pagina2");
 });
@@ -677,6 +711,299 @@ it("reagendamento respeita produto, limite, chave e ambiente sem conceder direit
   ).toHaveLength(1);
 });
 
+/** Monta uma intenção antiga em D1 sem depender de pagamentos ou relógio externo. */
+async function produtoMP(produto: string) {
+  const politica = {
+    ...p,
+    provedor: "mercadopago",
+    conta: "123",
+    checkout: origemMP,
+  };
+  const db = e.DB;
+  await db.batch([
+    db
+      .prepare("INSERT INTO produtos VALUES(?,1,?,1)")
+      .bind(produto, JSON.stringify(politica)),
+    db
+      .prepare(
+        "INSERT INTO vinculos SELECT ?,emissor,sujeito,titular,papel FROM vinculos WHERE produto='alfa'",
+      )
+      .bind(produto),
+    db
+      .prepare("INSERT INTO ofertas VALUES(?,'pro','anual',1,?,?,NULL)")
+      .bind(produto, JSON.stringify(oferta), inicio),
+  ]);
+  return politica;
+}
+
+async function intencaoMP(produto: string, cobranca: string) {
+  const politica = await produtoMP(produto);
+  const contrato = crypto.randomUUID();
+  const db = e.DB;
+  await db.batch([
+    db
+      .prepare(
+        "INSERT INTO contratos VALUES(?,'titular',?,'pro','anual',1,'pix',?,'pendente',NULL,NULL,'manual')",
+      )
+      .bind(produto, contrato, inicio),
+    db
+      .prepare(
+        "INSERT INTO avulsos VALUES(?,?,'teste','mercadopago','123','UTC',NULL,NULL,?,0)",
+      )
+      .bind(produto, contrato, inicio),
+  ]);
+  const leitura = {
+    situacao: "confirmado",
+    contrato,
+    cobranca,
+    conta: "123",
+    valorMenor: 5000,
+    meio: "pix",
+    inicio: new Date().toISOString(),
+  };
+  const consultar = async (v: unknown) => {
+    await db
+      .prepare("UPDATE avulsos SET proxima=? WHERE produto=?")
+      .bind(inicio, produto)
+      .run();
+    await conciliarAvulsos(
+      { ...e, PAGAMENTOS: { fetch: async () => Response.json(v) } },
+      politica,
+      produto,
+      (evento) => registrar(e, politica, produto, evento),
+    );
+  };
+  const estado = () =>
+    db
+      .prepare(
+        `SELECT c.estado,a.falhas,a.cobranca,
+    (SELECT count(*) FROM direitos WHERE produto=c.produto AND revogado IS NULL) AS ativos
+    FROM contratos c JOIN avulsos a ON a.produto=c.produto AND a.contrato=c.id WHERE c.produto=?`,
+      )
+      .bind(produto)
+      .first();
+  return { consultar, estado, leitura };
+}
+
+it("recupera retorno perdido depois do POST, com um único envio e um único crédito", async () => {
+  const produto = "mp-retorno",
+    chave = crypto.randomUUID(),
+    politica = await produtoMP(produto);
+  const anterior = e.PAGAMENTOS;
+  const enviar = vi.fn(async () => {
+    throw Error("conteudo-privado");
+  });
+  e.PAGAMENTOS = { fetch: enviar };
+  try {
+    const iniciar = () => pedir("contratacoes", compra, chave, produto);
+    const r = await iniciar();
+    expect(r.status).toBe(202);
+    const contrato = r.body.operacao;
+    expect((await iniciar()).body.operacao).toBe(contrato);
+    expect(
+      (await pedir("contratacoes", compra, undefined, produto)).status,
+    ).toBe(409);
+    expect(
+      await e.DB.prepare("SELECT acao,motivo FROM auditoria WHERE produto=?")
+        .bind(produto)
+        .first(),
+    ).toEqual({ acao: "checkout-incerto", motivo: contrato });
+    const leitura = {
+      situacao: "confirmado",
+      contrato,
+      cobranca: "715",
+      conta: "123",
+      valorMenor: 5000,
+      meio: "pix",
+      inicio: new Date().toISOString(),
+    };
+    await e.DB.prepare("UPDATE avulsos SET proxima=? WHERE produto=?")
+      .bind(inicio, produto)
+      .run();
+    const env = {
+      ...e,
+      PAGAMENTOS: { fetch: async () => Response.json(leitura) },
+    };
+    const recuperar = () =>
+      conciliarAvulsos(env, politica, produto, (v) =>
+        registrar(env, politica, produto, v),
+      );
+    await Promise.all([recuperar(), recuperar()]);
+    await Promise.all([processar(env), processar(env)]);
+    expect((await iniciar()).status).toBe(409);
+    expect(enviar).toHaveBeenCalledTimes(1);
+    expect(
+      (await pedir("direitos", undefined, undefined, produto)).body,
+    ).toMatchObject({ revisao: 1, recursos: [{ estado: "ativo" }] });
+  } finally {
+    e.PAGAMENTOS = anterior;
+  }
+}, 30000);
+
+it("recupera recusa legada parada, sem conceder por ação do administrador", async () => {
+  const produto = "mp-legado";
+  const a = await intencaoMP(produto, "716");
+  await e.DB.batch([
+    e.DB.prepare("UPDATE contratos SET estado='recusado' WHERE produto=?").bind(
+      produto,
+    ),
+    e.DB.prepare(
+      "UPDATE avulsos SET proxima='9999-12-31T00:00:00.000Z' WHERE produto=?",
+    ).bind(produto),
+  ]);
+  const recuperar = await pedir(
+    "admin/reconciliar",
+    { ambiente: "teste", confirmar: true, motivo: "conferir legado" },
+    undefined,
+    produto,
+  );
+  expect(recuperar.body.reagendados).toBe(1);
+  expect(await a.estado()).toMatchObject({ estado: "recusado", ativos: 0 });
+  await a.consultar(a.leitura);
+  await processar(e);
+  expect(await a.estado()).toMatchObject({ estado: "ativo", ativos: 1 });
+}, 30000);
+
+it("não presume recusa em busca vazia, audita e recupera aprovação tardia sem cobrar novamente", async () => {
+  const produto = "mp-atraso";
+  const { consultar, estado, leitura } = await intencaoMP(produto, "710");
+  for (let n = 1; n <= 6; n++) await consultar({ situacao: "sem-pagamento" });
+  expect(await estado()).toMatchObject({
+    estado: "pendente",
+    falhas: 6,
+    cobranca: null,
+    ativos: 0,
+  });
+  const painel = await pedir("admin/painel", undefined, undefined, produto);
+  expect(painel.body.divergencias).toContainEqual({
+    estado: "revisao",
+    quantidade: 1,
+  });
+  expect(painel.body.auditoria[0]).toMatchObject({
+    acao: "revisao-avulso",
+    motivo: leitura.contrato + "/6/sem-pagamento",
+  });
+  const recuperar = await pedir(
+    "admin/reconciliar",
+    { ambiente: "teste", confirmar: true, motivo: "verificar retorno" },
+    undefined,
+    produto,
+  );
+  expect(recuperar.body.reagendados).toBe(1);
+  expect(await estado()).toMatchObject({ falhas: 0, ativos: 0 });
+  await consultar(leitura);
+  await processar(e);
+  expect(await estado()).toMatchObject({
+    estado: "ativo",
+    cobranca: "710",
+    ativos: 1,
+  });
+}, 30000);
+
+it("isola intenções, reverte reserva interrompida e recusa outra cobrança para o mesmo contrato", async () => {
+  const a = await intencaoMP("mp-isolar", "711");
+  const b = await intencaoMP("mp-outra", "712");
+  await a.consultar(b.leitura);
+  expect(await a.estado()).toMatchObject({ cobranca: null, falhas: 1 });
+  expect(await b.estado()).toMatchObject({ cobranca: null, falhas: 0 });
+  await e.DB.prepare(
+    "CREATE TRIGGER interromper BEFORE INSERT ON eventos WHEN NEW.evento='711-confirmado' BEGIN SELECT RAISE(ABORT,'interrupcao'); END",
+  ).run();
+  try {
+    await a.consultar(a.leitura);
+  } finally {
+    await e.DB.prepare("DROP TRIGGER interromper").run();
+  }
+  expect(await a.estado()).toMatchObject({
+    cobranca: null,
+    falhas: 2,
+    ativos: 0,
+  });
+  await a.consultar(a.leitura);
+  await a.consultar({ ...a.leitura, cobranca: "713" });
+  await processar(e);
+  expect(await a.estado()).toMatchObject({
+    cobranca: "711",
+    falhas: 1,
+    ativos: 1,
+  });
+  expect(await b.estado()).toMatchObject({ cobranca: null, ativos: 0 });
+}, 30000);
+
+it("recupera falha de aplicação sem duplicar direito nem perder o evento", async () => {
+  const produto = "mp-retomar",
+    a = await intencaoMP(produto, "717");
+  await a.consultar(a.leitura);
+  await e.DB.prepare(
+    "CREATE TRIGGER falhar_efeito BEFORE INSERT ON direitos WHEN NEW.produto='mp-retomar' BEGIN SELECT RAISE(ABORT,'falhou'); END",
+  ).run();
+  try {
+    await Promise.all([processar(e), processar(e)]);
+  } finally {
+    await e.DB.prepare("DROP TRIGGER falhar_efeito").run();
+  }
+  expect(await a.estado()).toMatchObject({
+    estado: "pendente",
+    cobranca: "717",
+    ativos: 0,
+  });
+  expect(
+    await e.DB.prepare(
+      "SELECT tentativas,estado FROM eventos WHERE evento='717-confirmado'",
+    ).first(),
+  ).toEqual({ tentativas: 1, estado: "pendente" });
+  await e.DB.prepare(
+    "UPDATE eventos SET proxima_tentativa=? WHERE evento='717-confirmado'",
+  )
+    .bind(inicio)
+    .run();
+  await processar(e);
+  expect(await a.estado()).toMatchObject({ estado: "ativo", ativos: 1 });
+  const trilha = await e.DB.prepare(
+    "SELECT acao,motivo FROM auditoria WHERE produto=? ORDER BY id",
+  )
+    .bind(produto)
+    .all();
+  expect(trilha.results).toEqual([
+    { acao: "falha-aplicacao", motivo: a.leitura.contrato + "/confirmado/1" },
+    { acao: "evento-processado", motivo: a.leitura.contrato + "/confirmado/2" },
+  ]);
+}, 30000);
+
+it("não diz que aplicou a aprovação quando o contrato foi encerrado sem crédito", async () => {
+  const produto = "mp-encerrado",
+    a = await intencaoMP(produto, "718");
+  await a.consultar(a.leitura);
+  await e.DB.prepare("UPDATE contratos SET estado='encerrado' WHERE produto=?")
+    .bind(produto)
+    .run();
+  await processar(e);
+  expect(await a.estado()).toMatchObject({ estado: "encerrado", ativos: 0 });
+  expect(
+    await e.DB.prepare(
+      "SELECT estado FROM eventos WHERE evento='718-confirmado'",
+    ).first("estado"),
+  ).toBe("revisao");
+  expect(
+    await e.DB.prepare("SELECT acao FROM auditoria WHERE produto=?")
+      .bind(produto)
+      .first("acao"),
+  ).toBe("efeito-em-revisao");
+});
+
+it("estorno durável antes do processamento impede até concessão transitória", async () => {
+  const a = await intencaoMP("mp-reversao", "714");
+  await a.consultar(a.leitura);
+  await a.consultar({ ...a.leitura, situacao: "estornado" });
+  await processar(e);
+  expect(await a.estado()).toMatchObject({ estado: "encerrado", ativos: 0 });
+  expect(
+    await e.DB.prepare(
+      "SELECT COUNT(*) AS n FROM direitos WHERE produto='mp-reversao'",
+    ).first("n"),
+  ).toBe(0);
+}, 30000);
+
 /** MP1–3. Só a borda HTTP do provedor é fictícia. O binding, o verificador e D1 são exercitados. */
 it.each(["pix", "cartao"])(
   "Checkout Pro %s, vigência manual, deduplicação e estorno",
@@ -718,6 +1045,7 @@ it.each(["pix", "cartao"])(
     const pref = "123-" + crypto.randomUUID();
     const url = origemMP + "/checkout/v1/redirect?pref_id=" + pref;
     let chamadas = 0;
+    let omitirDaBusca = false;
     const pg = {
       id: 555,
       collector_id: 123,
@@ -775,7 +1103,11 @@ it.each(["pix", "cartao"])(
         );
       }
       if (u.includes("/payments/search?"))
-        return Response.json({ paging: { total: 1 }, results: [pg] });
+        return Response.json(
+          omitirDaBusca
+            ? { paging: { total: 0 }, results: [] }
+            : { paging: { total: 1 }, results: [pg] },
+        );
       expect(u.endsWith("/v1/payments/" + pg.id)).toBe(true);
       return Response.json(pg);
     });
@@ -844,6 +1176,10 @@ it.each(["pix", "cartao"])(
           .first("n"),
       ).toBe(2);
       pg.status = "approved";
+      const aprovadaEm = pg.date_approved;
+      pg.date_approved = aprovadaEm.slice(0, 19);
+      expect((await avisar()).status).toBe(503);
+      pg.date_approved = aprovadaEm;
       pg.transaction_amount = 49.99;
       expect((await avisar()).status).toBe(409);
       pg.transaction_amount = 50;
@@ -859,7 +1195,9 @@ it.each(["pix", "cartao"])(
         await processar(e);
         expect(await creditos()).toBe(1);
       }
-      expect((await avisar()).status).toBe(200);
+      const resultados = await Promise.all([avisar(), avisar()]);
+      expect(resultados.map((r) => r.status)).toEqual([200, 200]);
+      expect(await creditos()).toBe(1);
       expect((await avisar()).status).toBe(200);
       await processar(e);
       expect(await creditos()).toBe(1);
@@ -886,7 +1224,19 @@ it.each(["pix", "cartao"])(
       ).toBe(409);
       pg.status = "refunded";
       pg.transaction_amount_refunded = 50;
+      if (meio === "pix") {
+        omitirDaBusca = true;
+        await e.DB.prepare("UPDATE avulsos SET proxima=? WHERE produto=?")
+          .bind(inicio, produto)
+          .run();
+        await conciliarAvulsos(e, politica, produto, (v) =>
+          registrar(e, politica, produto, v),
+        );
+        await processar(e);
+        expect(await creditos()).toBe(0);
+      }
       expect((await avisar()).status).toBe(200);
+      expect(await creditos()).toBe(0);
       await processar(e);
       expect(await creditos()).toBe(0);
       pg.status = "approved";

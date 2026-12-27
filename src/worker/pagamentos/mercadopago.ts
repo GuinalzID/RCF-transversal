@@ -25,6 +25,7 @@ interface Pedido {
     renovacao: string;
   };
   pagamento: string;
+  vinculada?: string;
   assinatura: string;
   requisicao: string;
 }
@@ -216,7 +217,13 @@ async function consultar(
   let pagamentos: Pagamento[];
   // Um pedido forjado não deve disparar nem a consulta de identidade.
   if (notificacao) await autenticar(d, e.MP_WEBHOOK_SECRET_TESTE);
-  else exige(uuid.test(d.contratacao));
+  else
+    exige(
+      uuid.test(d.contratacao) &&
+        (d.vinculada === undefined ||
+          (typeof d.vinculada === "string" &&
+            /^[1-9]\d{0,17}$/.test(d.vinculada))),
+    );
   await conferirVendedor(e, signal);
   if (notificacao) {
     const item = await api<Pagamento>(e, signal, "/v1/payments/" + d.pagamento);
@@ -232,7 +239,9 @@ async function consultar(
       "/v1/payments/search?limit=5&external_reference=" + d.contratacao,
     );
     exige(
-      busca.paging.total === busca.results.length && busca.results.length <= 5,
+      Array.isArray(busca.results) &&
+        busca.paging?.total === busca.results.length &&
+        busca.results.length <= 5,
       409,
     );
     pagamentos = busca.results;
@@ -241,10 +250,12 @@ async function consultar(
   for (const v of pagamentos)
     exige(
       v.live_mode === false &&
+        Number.isSafeInteger(v.collector_id) &&
         String(v.collector_id) === d.conta &&
         v.currency_id === "BRL" &&
         Number.isSafeInteger(v.id) &&
         v.id > 0 &&
+        typeof v.external_reference === "string" &&
         uuid.test(v.external_reference) &&
         (notificacao || v.external_reference === d.contratacao),
       403,
@@ -253,14 +264,35 @@ async function consultar(
     (v) => !["rejected", "cancelled"].includes(v.status),
   );
   exige(candidatos.length <= 1, 409);
-  if (!candidatos.length && !notificacao) return { situacao: "sem-pagamento" };
-  if (!candidatos.length)
+  // O índice pode atrasar ou omitir uma cobrança mais antiga. A busca
+  // localiza o ID, o detalhe confirma o estado. Não trocar um ID já vinculado.
+  const vinculada = notificacao ? undefined : d.vinculada;
+  if (!pagamentos.length && !vinculada) return { situacao: "sem-pagamento" };
+  const localizado = candidatos[0] ?? pagamentos[0];
+  const id = vinculada ?? String(localizado.id);
+  exige(
+    !vinculada || !candidatos.length || String(candidatos[0].id) === vinculada,
+    409,
+  );
+  const v = notificacao
+    ? localizado
+    : await api<Pagamento>(e, signal, "/v1/payments/" + id);
+  exige(
+    Number.isSafeInteger(v.id) &&
+      String(v.id) === id &&
+      v.live_mode === false &&
+      Number.isSafeInteger(v.collector_id) &&
+      String(v.collector_id) === d.conta &&
+      v.currency_id === "BRL" &&
+      (notificacao || v.external_reference === d.contratacao),
+    409,
+  );
+  if (["rejected", "cancelled"].includes(v.status))
     return {
       situacao: "recusado",
-      contrato: pagamentos[0].external_reference,
-      cobranca: d.pagamento,
+      contrato: v.external_reference,
+      cobranca: String(v.id),
     };
-  const v = candidatos[0];
   if (["pending", "in_process", "authorized"].includes(v.status))
     return {
       situacao: "aguardar",
@@ -279,13 +311,24 @@ async function consultar(
   const meio =
     v.payment_method_id === "pix" && v.payment_type_id === "bank_transfer"
       ? "pix"
-      : v.payment_type_id === "credit_card" && v.installments === 1
+      : v.payment_type_id === "credit_card" &&
+          typeof v.payment_method_id === "string" &&
+          v.payment_method_id.length > 0 &&
+          v.payment_method_id !== "pix" &&
+          v.installments === 1
         ? "cartao"
         : null;
   exige(
     meio &&
       valorMenor > 0 &&
       typeof v.date_approved === "string" &&
+      /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-]\d\d:\d\d)$/.test(
+        v.date_approved,
+      ) &&
+      Number.isFinite(Date.parse(v.date_approved.slice(0, 10))) &&
+      iso(Date.parse(v.date_approved.slice(0, 10))).startsWith(
+        v.date_approved.slice(0, 10),
+      ) &&
       Number.isFinite(Date.parse(v.date_approved)),
     409,
   );

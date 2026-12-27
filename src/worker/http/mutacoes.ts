@@ -44,11 +44,23 @@ export async function alterar(
         status: number;
       }>();
     exige(anterior?.impressao === impressao, 409, "chave-em-conflito");
-    if (!anterior.resultado)
+    if (!anterior.resultado) {
+      if (avulso && rota === "contratacoes")
+        exige(
+          !(await db
+            .prepare(
+              "SELECT 1 FROM avulsos WHERE produto=? AND contrato=? AND cobranca IS NOT NULL",
+            )
+            .bind(produto, anterior.id)
+            .first()),
+          409,
+          "checkout-encerrado",
+        );
       return {
         status: 202,
         dados: { operacao: anterior.id, situacao: "pendente" },
       };
+    }
     const dados = JSON.parse(anterior.resultado);
     exige(
       !dados.expiraEm || Date.parse(dados.expiraEm) > agora,
@@ -404,7 +416,18 @@ export async function alterar(
       dados: lote[0].meta.changes ? dados : { resultado: "recusado" },
     };
   } catch (err) {
-    if (externo) return pendente;
+    if (externo) {
+      // Preservar a intenção e o vínculo anterior ao POST. A referência
+      // permite apurar um retorno perdido sem reenviar o pedido ao provedor.
+      if (avulso && rota === "contratacoes")
+        await db
+          .prepare(
+            "INSERT INTO auditoria(produto,ator,acao,motivo,instante) VALUES(?,'sistema','checkout-incerto',?,?)",
+          )
+          .bind(produto, id, iso(Date.now()))
+          .run();
+      return pendente;
+    }
     await db
       .prepare("DELETE FROM intencoes WHERE id=? AND resultado IS NULL")
       .bind(id)

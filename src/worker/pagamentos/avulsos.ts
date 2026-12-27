@@ -1,6 +1,6 @@
 /* assinaturas-api · https://github.com/jcempro/assinaturas-api · RCF.md · FT-002 · licença pendente */
 import { aniversario } from "../../dominio/vigencia";
-import { lerCorpo, validar } from "../../sdk/validacao";
+import { lerCorpo, uuid, validar } from "../../sdk/validacao";
 import { type Ambiente, type Politica, exige, iso, Falha } from "../ambiente";
 import type { Evento } from "../../aplicacao/eventos/efeitos";
 
@@ -24,7 +24,9 @@ async function ler(
   p: Politica,
   produto: string,
   rota: string,
-  dados: object,
+  dados:
+    | { contratacao: string; vinculada?: string }
+    | { pagamento: string; assinatura: string; requisicao: string },
 ) {
   exige(e.AMBIENTE === "teste" && e.PAGAMENTOS && p.moeda === "BRL", 503);
   const r = await e.PAGAMENTOS.fetch(
@@ -44,12 +46,35 @@ async function ler(
   exige(
     r.status === 200,
     r.status === 403 ? 403 : 503,
-    "pagamento-nao-verificado",
+    r.status === 409 ? "pagamento-ambiguo" : "pagamento-nao-verificado",
   );
-  return (await lerCorpo(r, 4096)) as Leitura;
+  const v = (await lerCorpo(r, 4096)) as Leitura;
+  exige(v && typeof v === "object", 503, "resposta-invalida");
+  if (v.situacao === "sem-pagamento") {
+    exige(
+      "contratacao" in dados && Object.keys(v).length === 1,
+      409,
+      "consulta-divergente",
+    );
+    return v;
+  }
+  // A resposta não escolhe outra intenção na fila nem outra cobrança no webhook.
+  exige(
+    typeof v.contrato === "string" &&
+      uuid.test(v.contrato) &&
+      typeof v.cobranca === "string" &&
+      /^[1-9]\d{0,17}$/.test(v.cobranca) &&
+      ("contratacao" in dados
+        ? dados.contratacao === v.contrato &&
+          (!dados.vinculada || dados.vinculada === v.cobranca)
+        : dados.pagamento === v.cobranca),
+    409,
+    "consulta-divergente",
+  );
+  return v;
 }
 
-/** MP3. A primeira cobrança válida reserva a compra. Uma segunda exige revisão, nunca nova vigência. */
+/** MP3. Conferir a intenção sem reservar a cobrança antes do registro durável. */
 async function normalizar(
   e: Ambiente,
   p: Politica,
@@ -58,13 +83,21 @@ async function normalizar(
 ): Promise<Evento | undefined> {
   if (v.situacao === "sem-pagamento") return;
   const c = await e.DB.prepare(
-    `SELECT c.meio,c.criado,o.dados,a.fuso FROM avulsos a
+    `SELECT c.meio,c.criado,o.dados,a.fuso,c.plano,c.oferta,c.versao FROM avulsos a
     JOIN contratos c ON a.produto=c.produto AND a.contrato=c.id
     JOIN ofertas o ON o.produto=c.produto AND o.plano=c.plano AND o.oferta=c.oferta AND o.versao=c.versao
     WHERE a.produto=? AND a.contrato=? AND a.ambiente=? AND a.provedor=? AND a.conta=?`,
   )
     .bind(produto, v.contrato, e.AMBIENTE, p.provedor, p.conta)
-    .first<{ meio: string; criado: string; dados: string; fuso: string }>();
+    .first<{
+      meio: string;
+      criado: string;
+      dados: string;
+      fuso: string;
+      plano: string;
+      oferta: string;
+      versao: number;
+    }>();
   if (!("inicio" in v)) {
     // Guardar sem crédito até para recusa. O comprador ainda pode tentar outro cartão.
     exige(c && ["aguardar", "recusado"].includes(v.situacao), 409, "escopo");
@@ -79,6 +112,9 @@ async function normalizar(
     c &&
       c.meio === v.meio &&
       v.conta === p.conta &&
+      typeof v.inicio === "string" &&
+      Number.isFinite(Date.parse(v.inicio)) &&
+      iso(Date.parse(v.inicio)) === v.inicio &&
       v.inicio >= c.criado &&
       Date.parse(v.inicio) <= Date.now() + 300000 &&
       /^\d+$/.test(v.cobranca) &&
@@ -89,6 +125,11 @@ async function normalizar(
   const o = JSON.parse(c.dados);
   exige(
     validar("Oferta", o) &&
+      o.plano === c.plano &&
+      o.oferta === c.oferta &&
+      o.versaoOferta === c.versao &&
+      o.meios.some((meio) => meio === c.meio) &&
+      o.casas === 2 &&
       o.valorMenor === v.valorMenor &&
       o.moeda === "BRL" &&
       o.renovacao === "manual" &&
@@ -97,13 +138,6 @@ async function normalizar(
     "oferta",
   );
   const fim = aniversario(v.inicio, o.periodo === "mensal" ? 1 : 12, c.fuso);
-  const r = await e.DB.prepare(
-    `UPDATE avulsos SET cobranca=?,aprovado=? WHERE produto=? AND contrato=?
-    AND (cobranca IS NULL OR (cobranca=? AND aprovado=?))`,
-  )
-    .bind(v.cobranca, v.inicio, produto, v.contrato, v.cobranca, v.inicio)
-    .run();
-  exige(r.meta.changes, 409, "cobranca-divergente");
   return {
     ambiente: e.AMBIENTE,
     produto,
@@ -153,20 +187,33 @@ export async function notificar(
   exige(
     corpo?.type === "payment" &&
       corpo.live_mode === false &&
+      (typeof corpo.data?.id === "string" ||
+        Number.isSafeInteger(corpo.data?.id)) &&
       String(corpo.data?.id) === pagamento,
     403,
     "escopo",
   );
-  return normalizar(
-    e,
-    p,
-    produto,
-    await ler(e, p, produto, "notificacao", {
+  try {
+    const leitura = await ler(e, p, produto, "notificacao", {
       pagamento,
       assinatura,
       requisicao,
-    }),
-  );
+    });
+    return await normalizar(e, p, produto, leitura);
+  } catch (erro) {
+    // Não persistir material de autenticação nem registrar tráfego sem origem comprovada.
+    if (
+      erro instanceof Falha &&
+      (erro.status === 409 || erro.message === "pagamento-ambiguo")
+    ) {
+      await e.DB.prepare(
+        "INSERT INTO auditoria(produto,ator,acao,motivo,instante) VALUES(?,'sistema','notificacao-divergente',?,?)",
+      )
+        .bind(produto, pagamento + "/" + erro.message, iso(Date.now()))
+        .run();
+    }
+    throw erro;
+  }
 }
 
 /** MP3/E3. Fila indexada por produto com limite de trabalho, recuo e revisão após seis falhas. */
@@ -178,55 +225,63 @@ export async function conciliarAvulsos(
 ) {
   const agora = Date.now();
   const fila = await e.DB.prepare(
-    `SELECT a.contrato,a.falhas,c.criado,c.fim,c.estado FROM avulsos a
+    `SELECT a.contrato,a.cobranca,a.falhas,a.proxima,c.criado,c.fim FROM avulsos a
     JOIN contratos c ON c.produto=a.produto AND c.id=a.contrato
     WHERE a.produto=? AND a.ambiente=? AND a.provedor=? AND a.conta=? AND a.proxima<=? AND a.falhas<6
-    ORDER BY a.proxima LIMIT 3`,
+    ORDER BY a.proxima,a.contrato LIMIT 3`,
   )
     .bind(produto, e.AMBIENTE, p.provedor, p.conta, iso(agora))
     .all<{
       contrato: string;
+      cobranca: string | null;
       falhas: number;
+      proxima: string;
       criado: string;
       fim: string | null;
-      estado: string;
     }>();
   for (const c of fila.results) {
-    let falhas = 0,
+    let motivo = "",
+      falhas = 0,
       proxima = agora + (c.fim ? 86400000 : 900000);
     try {
       const leitura = await ler(e, p, produto, "consultar", {
         contratacao: c.contrato,
+        vinculada: c.cobranca ?? undefined,
       });
       const evento = await normalizar(e, p, produto, leitura);
       if (evento) await guardar(evento);
-      // Uma recusa isolada ainda admite outra tentativa no checkout em aberto.
-      if (
-        leitura.situacao === "sem-pagamento" &&
-        c.estado === "pendente" &&
-        agora - Date.parse(c.criado) > 3600000
-      ) {
-        await e.DB.prepare(
-          "UPDATE contratos SET estado='recusado' WHERE produto=? AND id=? AND estado='pendente' AND EXISTS (SELECT 1 FROM avulsos WHERE contrato=? AND cobranca IS NULL)",
-        )
-          .bind(produto, c.contrato, c.contrato)
-          .run();
-        proxima = agora + 86400000;
+      // Uma busca vazia não prova recusa. Nem uma tentativa recusada exclui outra.
+      if (!evento && (c.fim || agora - Date.parse(c.criado) >= 3600000)) {
+        motivo = leitura.situacao;
+        falhas = c.falhas + 1;
+        proxima = agora + 900000 * 2 ** c.falhas;
       }
       if (
-        c.estado === "recusado" ||
         leitura.situacao === "estornado" ||
-        (c.fim && c.fim <= iso(agora))
+        (evento && c.fim && c.fim <= iso(agora))
       )
         proxima = Date.parse("9999-12-31T00:00:00Z");
-    } catch {
+    } catch (err) {
+      motivo = err instanceof Falha ? err.message : "consulta-indisponivel";
       falhas = c.falhas + 1;
       proxima = agora + 900000 * 2 ** c.falhas;
     }
-    await e.DB.prepare(
-      "UPDATE avulsos SET proxima=?,falhas=? WHERE produto=? AND contrato=?",
-    )
-      .bind(iso(proxima), falhas, produto, c.contrato)
-      .run();
+    // Uma rodada concorrente não sobrescreve o avanço nem duplica o diagnóstico.
+    const avancar = e.DB.prepare(
+      "UPDATE avulsos SET proxima=?,falhas=? WHERE produto=? AND contrato=? AND proxima=? AND falhas=?",
+    ).bind(iso(proxima), falhas, produto, c.contrato, c.proxima, c.falhas);
+    if (!falhas && !c.falhas) await avancar.run();
+    else
+      await e.DB.batch([
+        avancar,
+        e.DB.prepare(
+          "INSERT INTO auditoria(produto,ator,acao,motivo,instante) SELECT ?,'sistema',?,?,? WHERE changes()=1",
+        ).bind(
+          produto,
+          falhas >= 6 ? "revisao-avulso" : "conciliacao-avulso",
+          c.contrato + "/" + falhas + "/" + (motivo || "recuperado"),
+          iso(agora),
+        ),
+      ]);
   }
 }

@@ -30,6 +30,14 @@ Base aprovada FT-001, estado b961e14. Solicitação do titular no chat em 2026-1
 
 [Adendo 01 de FT-003](../../requests/FT-003/adendo-01.md), titular via chat em 2026-12-20, SHA-256 0fcb77037d457efd245c78bba342bbc511b8fe9736470029a96b1eb18e579c17. Continuação de MP2 e MP3. A documentação de Checkout Pro confirma prefixo compartilhado com produção. Preservar a exigência de credencial e conta fictícias. 1/3 validar a identidade brasileira de teste antes da operação e ensaiar rejeições. 2/3 conferir conta Cloudflare, isolamento, build e configuração sem segredos. 3/3 orientar o cadastro no painel e conferir apenas presença dos nomes no serviço privado. Sem pagamento real, alteração de amostra, conta pessoal no Git ou acesso ao segredo pelo agente.
 
+## FT-002 · recuperação de pagamentos avulsos
+
+27/12/2026, base b201606. [Pedido](../../requests/FT-007/request.md) e [separação das frentes](../FT-007/mestre.md). Correção de P4, E1–E3 e MP3 no perfil existente, etapas 2 e 3. Sem ativação da FT-008. O protocolo correlaciona intenção, consulta, cobrança, evento, efeito e revisão. Busca vazia mantém pendência. Uma falha na aplicação preserva o registro para reprocessamento. O reagendamento administrativo não concede acesso. Repetição concorrente, estorno fora de ordem e resposta divergente têm ensaios próprios.
+
+Aplicar 0004-rodadas no D1 integrado antes do Worker. Não aplicada remotamente. Manter os índices e o histórico na reversão. A fila gira até três produtos por rodada sem avançar cursor em erro. Validar em homologação latência, cotas e consultas adicionais de detalhe. A revisão humana continua necessária para divergências, conflitos de compra e ausência persistente de prova. Não repetir o POST de criação. Ver [procedimento](../../../../docs/operacao/mercadopago.md).
+
+Validação final no Windows com Node 24.24.0, saída 0. Vitest 60/60 em 13,66 s com D1 efêmero e provedor simulado. Build, consumo NodeNext e Bundler com integridade coincidente. Playwright 21/21 em 24,4 s nos três motores da demonstração. O isolamento inicial impediu comunicação local e faltavam motores. Reexecução com localhost e navegadores do projeto em dist/navegadores, sem alteração de dependências versionadas. A demonstração não exercita autenticação e cobrança reais. Rastreio 97/97 confere o mapa normativo, sem atestar a implementação de APO1–6.
+
 ## Próximas unidades
 
 1. Obter alvos efetivos de Firebase para aplicativo, portal e administração. A referência de Livra.me consultada documenta configuração pendente. Integrar servidor de sessão e serviço privado de identidade, testar posse, revogação e acessos indevidos sem reutilizar credenciais. Validar separadamente o provedor financeiro, a conta de teste, tarifas e o calendário autorizado de publicação da PTAX. O BCB fornece cotação, não processa cobranças.

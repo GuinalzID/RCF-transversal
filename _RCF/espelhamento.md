@@ -1,0 +1,3 @@
+# Distribuição estática por evento
+
+FT-003 e FT-004 · [solicitação integral](../.ia.rules/state/requests/RCF-2/issue.md). Estudar permissões, cotas, termos e concorrência. A referência reside em [mirroring-from-free-to-paid](https://github.com/GuinalzID/mirroring-from-free-to-paid/tree/dev). Aprovação limitada a ensaio de documentação pública com artefato autorizado, mapeamento privado exclusivo, custo limitado e reversão. Proibidos push forçado, replicação de repositório privado integral e implantação dos serviços de identidade ou cobrança no Pages. Exigir prova em ambiente independente antes da adoção.

@@ -4,6 +4,17 @@
 
 [Guia](../README.md) / Titular
 
+## Apoiar sem assinar
+
+Na prévia, abra **Gerenciar** e escolha **Apoio voluntário**. Continuar gratuitamente mantém o acesso atual. Nenhuma opção de contribuição vem marcada.
+
+1. Informe o total em reais e confira os limites do meio de pagamento.
+2. Escolha **Doar sem benefícios** para manter os direitos atuais ou **Receber o benefício da faixa** para obter o recurso pelo prazo indicado. A segunda opção dá acesso em troca do pagamento.
+3. Selecione **Revisar contribuição**. Alterar o valor, o meio ou a escolha exige nova revisão. Na simulação, R$ 14,99 dão um mês e R$ 15,00 dão um ano se houver escolha pelo benefício. O valor excedente na mesma faixa não multiplica o prazo.
+4. Na demonstração, **Simular contribuição** só mostra o resultado. No portal integrado de teste, confirme o total e abra o pagamento uma única vez. Ao voltar, escolha **Atualizar apoios** para consultar o registro. Guarde o protocolo.
+
+O histórico separa pagamento e benefício. Se aparecer **Em revisão**, procure o atendimento com o protocolo. Nenhum apoio cria renovação. O estorno integral retira apenas o benefício daquela contribuição. Uma ação sem pagamento exige prova própria. O exemplo de publicação é uma simulação e não envia conteúdo.
+
 ## Quando termina o acesso?
 
 Na demonstração, o plano mensal do Ateliê começou em 14 de dezembro. A próxima renovação está prevista para 14 de janeiro de 2027, às 9h de Brasília. A data vem do contrato. Um mês não equivale sempre a 30 dias.

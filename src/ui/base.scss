@@ -70,13 +70,15 @@ a:hover {
 .pular {
   position: fixed;
   z-index: 3;
-  top: -10rem;
+  top: 1rem;
+  // Mantém o atalho na ordem do teclado sem sobrepor conteúdo durante a rolagem.
+  &:not(:focus) {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
   left: 1rem;
   background: var(--papel);
   padding: 1rem;
-}
-.pular:focus {
-  top: 1rem;
 }
 button,
 .botao,

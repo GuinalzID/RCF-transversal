@@ -45,6 +45,7 @@ export function Portal({ sessao: s }: { sessao?: SessaoWeb }) {
   const produtos = s?.produtos ?? exemplos;
   const [produto, selecionar] = useState(produtos[0]);
   const [pagina, ir] = useState("inicio");
+  const [TelaApoio, carregarApoio] = useState<typeof import("./apoio").Apoio>();
   const [ocupado, aguardar] = useState(false),
     [erro, falha] = useState("");
   const [cancelado, cancelar] = useState(false),
@@ -345,6 +346,20 @@ export function Portal({ sessao: s }: { sessao?: SessaoWeb }) {
               </>
             )}
             <div class="acoes">
+              {(!s || s.ambiente === "teste") && produto.id !== "livrame" && (
+                <button
+                  disabled={ocupado}
+                  onClick={() =>
+                    void executar(async () => {
+                      const { Apoio } = await import("./apoio");
+                      carregarApoio(() => Apoio);
+                      navegar("apoio");
+                    })
+                  }
+                >
+                  Apoio voluntário
+                </button>
+              )}
               <button
                 disabled={ocupado}
                 onClick={() => void executar(consultar)}
@@ -384,6 +399,13 @@ export function Portal({ sessao: s }: { sessao?: SessaoWeb }) {
             )}
           </aside>
         </div>
+      )}
+      {pagina === "apoio" && TelaApoio && (
+        <TelaApoio
+          key={produto.id}
+          cliente={cliente}
+          voltar={() => abrir(produto)}
+        />
       )}
       {pagina === "revisar" && oferta && (
         <section class={css.painel}>

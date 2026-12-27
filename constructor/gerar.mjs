@@ -14,6 +14,8 @@ const header = "/* Gerado do contrato HTTP v1 por constructor/gerar.mjs. */\n";
 const types = astToString(await openapiTS(structuredClone(api)));
 fs.writeFileSync(out + "api.ts", header + types);
 const ajv = new Ajv({
+  // Uma função por schema compartilhado, inclusive nas listas de recibos e ofertas.
+  inlineRefs: false,
   strict: true,
   strictRequired: false,
   strictTypes: false,

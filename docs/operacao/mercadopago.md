@@ -28,11 +28,31 @@ Por exemplo, a pessoa aceita R$ 11 por um mês. Fechar a página ou voltar ao ap
 | Worker privado | `wrangler.pagamentos.jsonc`, `AMBIENTE=teste`, sem rota pública, D1 ou identidade | Recebe do gestor a oferta sem referência cambial, produto, intenção e meio. Envia ao provedor título, ID do produto, preço, restrições e referência opaca |
 | Segredos do Worker privado | `MP_ACCESS_TOKEN_TESTE` para chamar a API e `MP_WEBHOOK_SECRET_TESTE` para autenticar notificações | Definir em [Cloudflare Secrets](https://developers.cloudflare.com/workers/configuration/secrets/) no serviço de teste. Nunca em Git, SDK, chat, variáveis públicas ou D1 |
 | Recebedor | `MP_VENDEDOR_TESTE` como identificador numérico em texto no serviço privado | Conferir com `conta` na política. É identificador operacional, sem poder de autenticar. Não usar CPF |
-| D1 integrado | Aplicar 0001 a 0004 em ordem antes do Worker | `avulsos` fixa conta, contrato, fuso, cobrança, aprovação e próxima verificação. `avisos_avulsos` registra tentativas sem crédito. `rodadas` separa a última tentativa do cursor confirmado. Sem cartão ou corpo da notificação |
+| D1 integrado | Aplicar 0001 a 0005 em ordem antes do Worker | `avulsos` fixa conta, contrato, fuso, cobrança, aprovação e próxima verificação. `avisos_avulsos` registra tentativas sem crédito. `rodadas` separa a última tentativa do cursor confirmado. Sem cartão ou corpo da notificação |
 
 A política de teste usa `provedor=mercadopago`, `pais=BR`, `canal=web`, `moeda=BRL`, `checkout` igual à origem acima e fuso do produto. A oferta exige `casas=2`, período `mensal` ou `anual`, `renovacao=manual` e meios `pix` ou `cartao`. Confirmar custo, vigência e limite de cada tarifa antes de liberar a combinação. O campo `homologado` controla a admissão pela política. Só usar dados sintéticos em ambiente isolado para ensaio. A marcação por si só não prova aprovação do fornecedor.
 
 ## Homologar sem dinheiro real
+
+### Apoio de valor livre no ensaio local
+
+A migração `0005-apoios.sql` preserva as ofertas existentes. A reserva em `contratos` fica sem plano, sem oferta compartilhada e sem renovação. A tabela `apoios` conserva o aceite imutável. A fila de `avulsos` continua verificando o pagamento mesmo após a retirada da política. Para recuar, suspender novos apoios e manter as cinco migrações e um leitor compatível até encerrar a conciliação.
+
+O exemplo executável está em `testes/worker.test.ts`, no cenário “apoio”. No produto fictício, o campo opcional `apoio` de `produtos.configuracao` indica o produto, ambiente de teste, canal web, publicação e autorizações jurídica, fiscal, do provedor e da loja. Esses indicadores simulados não credenciam uma operação real. O perfil Livra.me e as indicações ficam fora deste fluxo.
+
+A política informa versão, BRL, finalidade, franquia gratuita, uso, devolução, contestação, meios com mínimo e máximo em centavos e faixas por piso crescente, recurso e período. Cada meio exige tarifa válida. Sem autorização ou política compatível, o histórico continua disponível e o canal fecha para novas operações. Uma mudança de condições exige nova versão e atualização da revisão do produto.
+
+| Operação do portal | Resultado |
+|---|---|
+| `GET /v1/produtos/{produto}/apoios` | Até 20 recibos recentes do titular. Quando elegível, também retorna as condições e o identificador de aceite vinculado à conta |
+| `POST /v1/produtos/{produto}/apoios` | Requer autenticação reforçada, chave de intenção, versão, aceite, valor, moeda, meio, confirmação e escolha. Enviar o piso somente para receber o benefício |
+| Consulta posterior pelo mesmo GET | Distingue pagamento pendente, confirmado ou estornado e efeito pendente, dispensado, concedido, revertido ou em revisão |
+
+Em resposta incerta, consultar antes de qualquer nova tentativa. Não reenviar a criação ao provedor. A dispensa gera apenas recibo. Um benefício usa a origem `apoio`, com início na confirmação e fim exclusivo. Ações não financeiras usam desafio, prova e recibo de bônus próprios. Sem verificador autorizado, o canal permanece desligado. Contestação ou retirada de consentimento passa pelo atendimento. Não recolher conteúdo social ou dados de simulações.
+
+Antes de uma oferta externa, validar por produto e local o recebedor, enquadramento, tarifas, condições de suporte e obrigações documentais. O teste não classifica excedentes como doação nem presume licença livre. Para uso independente de eventual núcleo livre, verificar a licença e os avisos de cada versão, os arquivos cobertos, o acesso ao fonte correspondente e os requisitos locais. A franquia do portal não integra esse núcleo. Nenhum núcleo de terceiro é distribuído neste ensaio.
+
+### Configuração externa pendente
 
 1. No [painel de desenvolvedor](https://www.mercadopago.com.br/developers/panel/app), criar a aplicação Checkout Pro via preferências. Confirmar elegibilidade da conta PF, país Brasil, [vendedor e comprador distintos de teste](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro-preferences/test-accounts). O vendedor de teste é criado automaticamente. Usar o **User ID** desse vendedor. Criar um comprador brasileiro fictício se ainda não existir. Nunca usar credencial de produção.
 2. Executar `npm run build`, `npm test` e `npm run test:lib`. Conferir `dist/worker/mercadopago.mjs`. Implantar separadamente o serviço privado e o Worker completo de teste, apenas após validar conta Cloudflare, banco exclusivo, limites, origens e serviço de identidade. Não apontar para a amostra pública. Sem vínculo do portal, a contratação autenticada permanece fechada.

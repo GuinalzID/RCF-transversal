@@ -8,7 +8,7 @@
 
 ## Por onde começar
 
-- [Como consultar planos e confirmar acesso](docs/integracao/consulta-hibrida.md) explica a arquitetura prevista, a configuração por produto e a validade das decisões.
+- [Como consultar planos e confirmar acesso](docs/integracao/consulta-hibrida.md) explica a arquitetura em teste local, a configuração por produto e a validade das decisões.
 - [Pagamento por período](docs/operacao/mercadopago.md) explica o Checkout Pro em teste, o isolamento do recebedor e a renovação manual.
 
 - [Quem recebe o quê?](docs/integracao/terceiros.md) acompanha cada serviço, os dados recebidos e os limites de acesso.

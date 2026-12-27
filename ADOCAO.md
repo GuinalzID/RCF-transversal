@@ -13,6 +13,21 @@ Revisão de 27/12/2026. [Acervo original](PRESERVACAO.md) · [perfil 1](_RCF/tra
 
 O histórico original do gestor fica no acervo e no novo repositório. A origem permanece operacional. Os recortes de consumidores são referência e casos de paridade, sem duplicar a propriedade do motor. O cliente comercial v1 continua mantido em Assinaturas durante a compatibilidade. ServiceProvider integra suas entradas públicas por hash. Não lançar os pacotes privados de desenvolvimento.
 
+## Entradas do gestor e provas de preservação
+
+Na passagem de `jcempro/assinaturas-api@e69e478` para `GuinalzID/assinaturas@85b11e5`, os arquivos de contratos, SDK, migrações e testes abaixo conservaram os mesmos objetos Git. Os links locais apontam para a captura. Para executar, usar o clone do mantenedor na revisão indicada acima.
+
+| Responsabilidade | Entrada e fluxo | Ensaio correspondente |
+| --- | --- | --- |
+| Contrato v1 | [OpenAPI](acervo/assinaturas-api/contratos/http/v1/openapi.json) e [catálogo e configuração 1.0/1.1](acervo/assinaturas-api/contratos/arquivos) alimentam o [gerador de tipos, rotas e validadores](acervo/assinaturas-api/constructor/gerar.mjs) | [Arquivos](acervo/assinaturas-api/testes/arquivos.test.ts) e [validação do cliente](acervo/assinaturas-api/testes/sdk.test.ts) |
+| Cliente comercial | [criarCliente](acervo/assinaturas-api/src/sdk/index.ts) recebe a função obterToken e expõe consultas de direitos, resumo e comprovante | [SDK](acervo/assinaturas-api/testes/sdk.test.ts) e [instalação externa](acervo/assinaturas-api/constructor/consumidor.mjs) |
+| Autenticação | O [Worker](acervo/assinaturas-api/src/worker/index.ts) encaminha a validação legada à [sessão](acervo/assinaturas-api/src/worker/identidade/sessao.ts). O destino acrescenta [federação de ensaio](https://github.com/GuinalzID/assinaturas/blob/85b11e5b8a4a3c00453206b49356e2a700929ec2/src/worker/identidade/guinalz.ts) apenas na leitura de direitos configurada para aplicativo | [Identidade legada](acervo/assinaturas-api/testes/identidade.test.ts) e [integração privada entre os três produtos](https://github.com/GuinalzID/conta/blob/c8deab14ee5a58fbb6b4d9b57ad86d27a5adb1e2/test/conta.test.mjs) |
+| Pagamento e conciliação | [Mercado Pago](acervo/assinaturas-api/src/worker/pagamentos/mercadopago.ts), [eventos](acervo/assinaturas-api/src/worker/pagamentos/eventos.ts) e [apoios](acervo/assinaturas-api/src/worker/pagamentos/apoios.ts) | [Provedor](acervo/assinaturas-api/testes/mercadopago.test.ts), [apoio](acervo/assinaturas-api/testes/apoio.test.ts) e [reprocessamento, duplicatas e estorno](acervo/assinaturas-api/testes/worker.test.ts) |
+| Consulta híbrida e persistência | [Leitor público](acervo/assinaturas-api/src/sdk/publico.ts), [revalidação](acervo/assinaturas-api/src/sdk/hibrida.ts), [consulta privada](acervo/assinaturas-api/src/worker/http/hibrida.ts) e [D1 0001–0006](acervo/assinaturas-api/migracoes/d1) | [Vigência no navegador](acervo/assinaturas-api/testes/browser/hibrida.spec.ts) e [restauração após 0006](acervo/assinaturas-api/testes/restauracao.test.ts) |
+
+No [estado do gestor](acervo/assinaturas-api/.ia.rules/continue.ia), a FT-002 mantém homologação de provedores, D1 remoto, cotas e distribuição em andamento. A FT-011 aguarda aceite da consulta híbrida após as quatro etapas locais. Os identificadores dessas frentes pertencem ao gestor e não alteram o estado das frentes homônimas do RCF transversal.
+
+
 ## Ponto de controle
 
 As cinco pontas locais conferem com [inventario.json](inventario.json). As árvores estavam limpas. Gestor e Livra.me web tinham respectivamente 30 e 4 commits locais além das remotas dev 5c21b45 e 72062c5. As três outras pontas coincidiam com dev. A primeira entrada normativa FT-001 do gestor conserva a indicação de validação humana pendente no arquivo individual. Não inferir conclusão pela ausência no resumo. FT-053 do Lucro é a transferência de uma frente, com dois documentos de origem. FT-034 do Livra.me web pertence às séries. Não confundir com a homônima do Lucro.

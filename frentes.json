@@ -1,0 +1,302 @@
+{
+  "versao": 1,
+  "frentes": [
+    {
+      "origem": "jcempro/assinaturas-api",
+      "id": "FT-001",
+      "nome": "Contratos, experiência e validação",
+      "estado": "aguardando validação humana",
+      "arquivo": "acervo/assinaturas-api/.ia.rules/state/fronts/FT-001.ia",
+      "blob": "42ae298d7f22eada7fe1d49513a2715799db29b0",
+      "responsavelPelaConvergencia": "assinaturas"
+    },
+    {
+      "origem": "jcempro/assinaturas-api",
+      "id": "FT-002",
+      "nome": "Construção e integração",
+      "estado": "em andamento",
+      "arquivo": "acervo/assinaturas-api/.ia.rules/state/fronts/FT-002.ia",
+      "blob": "17f6abeffb9e55787c28fb1fd67dcd584a8558ce",
+      "responsavelPelaConvergencia": "assinaturas"
+    },
+    {
+      "origem": "jcempro/assinaturas-api",
+      "id": "FT-003",
+      "nome": "Primeiro meio de recebimento",
+      "estado": "concluído",
+      "arquivo": "acervo/assinaturas-api/.ia.rules/state/fronts/FT-003.ia",
+      "blob": "04be1354d205ed8d3ff61ced31dcac6b4e05370f",
+      "responsavelPelaConvergencia": "assinaturas"
+    },
+    {
+      "origem": "jcempro/assinaturas-api",
+      "id": "FT-004",
+      "nome": "Auditoria preventiva mensal",
+      "estado": "concluído",
+      "arquivo": "acervo/assinaturas-api/.ia.rules/state/fronts/FT-004.ia",
+      "blob": "f2270c2d50464f31fd867016ffcefc4de8335aef",
+      "responsavelPelaConvergencia": "assinaturas"
+    },
+    {
+      "origem": "jcempro/assinaturas-api",
+      "id": "FT-005",
+      "nome": "Automação da auditoria mensal",
+      "estado": "concluído",
+      "arquivo": "acervo/assinaturas-api/.ia.rules/state/fronts/FT-005.ia",
+      "blob": "b709e2be1b8c61b2fdab14993c014ff347ac6efe",
+      "responsavelPelaConvergencia": "assinaturas"
+    },
+    {
+      "origem": "jcempro/assinaturas-api",
+      "id": "FT-006",
+      "nome": "Doações e reciprocidade multiproduto",
+      "estado": "concluído",
+      "arquivo": "acervo/assinaturas-api/.ia.rules/state/fronts/FT-006.ia",
+      "blob": "a7bb09c47210c7d71432e536072bfc89b0a73098",
+      "responsavelPelaConvergencia": "assinaturas"
+    },
+    {
+      "origem": "jcempro/assinaturas-api",
+      "id": "FT-007",
+      "nome": "Apoio voluntário e prova de pagamento",
+      "estado": "concluído",
+      "arquivo": "acervo/assinaturas-api/.ia.rules/state/fronts/FT-007.ia",
+      "blob": "d854875536b6feee336ff0e8e4430489f6b06050",
+      "responsavelPelaConvergencia": "assinaturas"
+    },
+    {
+      "origem": "jcempro/assinaturas-api",
+      "id": "FT-008",
+      "nome": "Contribuições de valor livre",
+      "estado": "concluído",
+      "arquivo": "acervo/assinaturas-api/.ia.rules/state/fronts/FT-008.ia",
+      "blob": "55786aa13904ce7dcdf31bdd2588024921de3f83",
+      "responsavelPelaConvergencia": "assinaturas"
+    },
+    {
+      "origem": "jcempro/assinaturas-api",
+      "id": "FT-009",
+      "nome": "CPF e consulta de benefícios",
+      "estado": "concluído",
+      "arquivo": "acervo/assinaturas-api/.ia.rules/state/fronts/FT-009.ia",
+      "blob": "61888e2b9d103fe63bb7915f51e39888ac68cc62",
+      "responsavelPelaConvergencia": "assinaturas"
+    },
+    {
+      "origem": "jcempro/assinaturas-api",
+      "id": "FT-010",
+      "nome": "Arquitetura híbrida e revalidação por produto",
+      "estado": "concluído",
+      "arquivo": "acervo/assinaturas-api/.ia.rules/state/fronts/FT-010.ia",
+      "blob": "11588a4bc97e2946a9c65bbb5337a22a2978451b",
+      "responsavelPelaConvergencia": "assinaturas"
+    },
+    {
+      "origem": "jcempro/assinaturas-api",
+      "id": "FT-011",
+      "nome": "Consulta híbrida, vínculo e comprovantes",
+      "estado": "pendente de validação",
+      "arquivo": "acervo/assinaturas-api/.ia.rules/state/fronts/FT-011.ia",
+      "blob": "e005578b537e8292ca9bce0aa00bc37f0acf6f63",
+      "responsavelPelaConvergencia": "assinaturas"
+    },
+    {
+      "origem": "livra-me/livra.me",
+      "id": "FT-017",
+      "nome": "Contratos da aplicação web",
+      "estado": "concluida",
+      "arquivo": "acervo/livra-web/.ia.rules/state/fronts/FT-017.ia",
+      "blob": "350aea3720ceec26f6b41b67f839fcaf6dd6343d",
+      "responsavelPelaConvergencia": "ServiceProvider"
+    },
+    {
+      "origem": "livra-me/livra.me",
+      "id": "FT-027",
+      "nome": "Qualificar o cliente com o CORE completo",
+      "estado": "em_andamento",
+      "arquivo": "acervo/livra-web/.ia.rules/state/fronts/FT-027.ia",
+      "blob": "faddfae4ae1eb383bf5d9eaa844c97d79a051706",
+      "responsavelPelaConvergencia": "ServiceProvider"
+    },
+    {
+      "origem": "livra-me/core",
+      "id": "FT-004",
+      "nome": "Decisões D1–D5 e reciprocidade",
+      "estado": "em_andamento",
+      "arquivo": "acervo/livra-core/.ia.rules/state/fronts/FT-004.ia",
+      "blob": "5d7264706e8a3843be013159b3c667cd7cd7144d",
+      "responsavelPelaConvergencia": "RCF-transversal"
+    },
+    {
+      "origem": "livra-me/core",
+      "id": "FT-005",
+      "nome": "Implementação progressiva Livra.me",
+      "estado": "em_andamento",
+      "arquivo": "acervo/livra-core/.ia.rules/state/fronts/FT-005.ia",
+      "blob": "224792d8a4b291adf75edc0df18d937bc3d884d3",
+      "responsavelPelaConvergencia": "RCF-transversal"
+    },
+    {
+      "origem": "livra-me/core",
+      "id": "FT-006",
+      "nome": "Planos, câmbio e registro de assinantes",
+      "estado": "em_andamento",
+      "arquivo": "acervo/livra-core/.ia.rules/state/fronts/FT-006.ia",
+      "blob": "2045c44345b413b651035bffbe04e14d96eeb304",
+      "responsavelPelaConvergencia": "RCF-transversal"
+    },
+    {
+      "origem": "livra-me/core",
+      "id": "FT-011",
+      "nome": "RCFs de integração e gestão multiproduto",
+      "estado": "em_andamento",
+      "arquivo": "acervo/livra-core/.ia.rules/state/fronts/FT-011.ia",
+      "blob": "fb02b42ad4105fe036d30081cde99334b507c702",
+      "responsavelPelaConvergencia": "RCF-transversal"
+    },
+    {
+      "origem": "LucroDeBordo/lucrodebordo",
+      "id": "FT-053",
+      "nome": "Login Google e conferência de cenários",
+      "estado": "em_andamento",
+      "arquivo": "acervo/lucro-web/.ia.rules/state/fronts/FT-053.ia",
+      "blob": "2853cf8de76b1e4e505428ef7e958180f99f99f9",
+      "responsavelPelaConvergencia": "conta"
+    },
+    {
+      "origem": "LucroDeBordo/core",
+      "id": "FT-023",
+      "nome": "Identidade e viabilidade de autenticação",
+      "estado": "concluida",
+      "arquivo": "acervo/lucro-core/.ia.rules/state/fronts/FT-023.ia",
+      "blob": "1a0d3e76401b6fa3eb46cb055a8aae2f8e6ed4b3",
+      "responsavelPelaConvergencia": "RCF-transversal"
+    },
+    {
+      "origem": "LucroDeBordo/core",
+      "id": "FT-024",
+      "nome": "Identidade reutilizável do estudo",
+      "estado": "concluido",
+      "arquivo": "acervo/lucro-core/.ia.rules/state/fronts/FT-024.ia",
+      "blob": "2ae2be85792f30c5fa5f8e7799bec78bca5692c2",
+      "responsavelPelaConvergencia": "RCF-transversal"
+    },
+    {
+      "origem": "LucroDeBordo/core",
+      "id": "FT-025",
+      "nome": "Identificação federada gratuita",
+      "estado": "concluida",
+      "arquivo": "acervo/lucro-core/.ia.rules/state/fronts/FT-025.ia",
+      "blob": "83a6625541f0da1eb4f2ddb65467f7ed82343a64",
+      "responsavelPelaConvergencia": "RCF-transversal"
+    },
+    {
+      "origem": "LucroDeBordo/core",
+      "id": "FT-026",
+      "nome": "Entrada e conta no protótipo",
+      "estado": "concluido",
+      "arquivo": "acervo/lucro-core/.ia.rules/state/fronts/FT-026.ia",
+      "blob": "d5968198f0631298ef41112d529e2d63d324b823",
+      "responsavelPelaConvergencia": "RCF-transversal"
+    },
+    {
+      "origem": "LucroDeBordo/core",
+      "id": "FT-027",
+      "nome": "Entrada obrigatória e privacidade",
+      "estado": "concluida",
+      "arquivo": "acervo/lucro-core/.ia.rules/state/fronts/FT-027.ia",
+      "blob": "c3d4bdba03e08b20a9d644cef105214b7b3660c4",
+      "responsavelPelaConvergencia": "RCF-transversal"
+    },
+    {
+      "origem": "LucroDeBordo/core",
+      "id": "FT-028",
+      "nome": "Aviso e identificação no protótipo",
+      "estado": "concluido",
+      "arquivo": "acervo/lucro-core/.ia.rules/state/fronts/FT-028.ia",
+      "blob": "130c48cc197849dd38bc4cb053d150cdfc42fb1a",
+      "responsavelPelaConvergencia": "RCF-transversal"
+    },
+    {
+      "origem": "LucroDeBordo/core",
+      "id": "FT-029",
+      "nome": "Persistência de sessão e aceite",
+      "estado": "concluida",
+      "arquivo": "acervo/lucro-core/.ia.rules/state/fronts/FT-029.ia",
+      "blob": "22cd281ca058af2f7115f8016f9b1b5ea8ae28fe",
+      "responsavelPelaConvergencia": "RCF-transversal"
+    },
+    {
+      "origem": "LucroDeBordo/core",
+      "id": "FT-030",
+      "nome": "Retomada do protótipo",
+      "estado": "concluido",
+      "arquivo": "acervo/lucro-core/.ia.rules/state/fronts/FT-030.ia",
+      "blob": "a960de43775d6dd5db1f071d1d730999be0e23fc",
+      "responsavelPelaConvergencia": "RCF-transversal"
+    },
+    {
+      "origem": "LucroDeBordo/core",
+      "id": "FT-031",
+      "nome": "Acesso em dispositivo pessoal",
+      "estado": "concluida",
+      "arquivo": "acervo/lucro-core/.ia.rules/state/fronts/FT-031.ia",
+      "blob": "93b878d3affcadd564219e1d69337b5b22c1ba15",
+      "responsavelPelaConvergencia": "RCF-transversal"
+    },
+    {
+      "origem": "LucroDeBordo/core",
+      "id": "FT-032",
+      "nome": "Retomada entre visitas",
+      "estado": "concluido",
+      "arquivo": "acervo/lucro-core/.ia.rules/state/fronts/FT-032.ia",
+      "blob": "6520779421078f7f0e67b02f12db0d2e19d8c404",
+      "responsavelPelaConvergencia": "RCF-transversal"
+    },
+    {
+      "origem": "LucroDeBordo/core",
+      "id": "FT-033",
+      "nome": "Auditoria e contrato da interface",
+      "estado": "concluida",
+      "arquivo": "acervo/lucro-core/.ia.rules/state/fronts/FT-033.ia",
+      "blob": "572e5cda0f048ccb3ce9aa80c0434db2ce29cee0",
+      "responsavelPelaConvergencia": "RCF-transversal"
+    },
+    {
+      "origem": "LucroDeBordo/core",
+      "id": "FT-034",
+      "nome": "Integração do planejador",
+      "estado": "concluido",
+      "arquivo": "acervo/lucro-core/.ia.rules/state/fronts/FT-034.ia",
+      "blob": "a34887a2562899a4a1901caead9a12c2f8dd8143",
+      "responsavelPelaConvergencia": "RCF-transversal"
+    },
+    {
+      "origem": "LucroDeBordo/core",
+      "id": "FT-052",
+      "nome": "Autenticação no domínio público",
+      "estado": "concluida",
+      "arquivo": "acervo/lucro-core/.ia.rules/state/fronts/FT-052.ia",
+      "blob": "4e430a660a36e9d633c1c1293b20085c1ee4095b",
+      "responsavelPelaConvergencia": "RCF-transversal"
+    },
+    {
+      "origem": "LucroDeBordo/core",
+      "id": "FT-053",
+      "nome": "Login Google e conferência de cenários",
+      "estado": "em_andamento",
+      "arquivo": "acervo/lucro-core/.ia.rules/state/fronts/FT-053.ia",
+      "blob": "835bf99d16ba77fe5871637c49715d05e979182b",
+      "responsavelPelaConvergencia": "RCF-transversal"
+    },
+    {
+      "origem": "LucroDeBordo/core",
+      "id": "FT-063",
+      "nome": "Acesso temporário e consulta FIPE",
+      "estado": "concluida",
+      "arquivo": "acervo/lucro-core/.ia.rules/state/fronts/FT-063.ia",
+      "blob": "f061a1ff05a4e3b55a6b6c326e335dab7d058873",
+      "responsavelPelaConvergencia": "RCF-transversal"
+    }
+  ]
+}

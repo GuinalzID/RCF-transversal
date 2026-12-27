@@ -1,0 +1,65 @@
+# Migração · provas e pendências
+
+Revisão de 27/12/2026. [Acervo original](PRESERVACAO.md) · [perfil 1](_RCF/transicao.md) · [frentes](handoff.md) · [matriz por origem](frentes.json). A autoridade do contrato é o [RCF](RCF.md). Nenhuma prova local autoriza corte, mudança de cobrança ou arquivamento.
+
+## O que foi transportado
+
+| Requisito e ativo | Mantenedor e revisão | Prova local | Antes do aceite |
+| --- | --- | --- | --- |
+| [#1](https://github.com/GuinalzID/RCF-transversal/issues/1) · gestor e69e478, árvore completa, legado v1 e FT-002/011 | [assinaturas · 85b11e5](https://github.com/GuinalzID/assinaturas/commit/85b11e5b8a4a3c00453206b49356e2a700929ec2) | Merge 798d053 mantém os 74 commits. Build Node 24.24.0, 79 Vitest e 33 Playwright em Chromium, Firefox e WebKit. Instalação NodeNext e Bundler com o mesmo SHA-512. Catálogo de 1.798 bytes, 3 leituras estáticas sem Worker ou D1 na entrega | Validar FT-011, FT-002, D1 remoto, custos, canais, Mercado Pago, restauração operacional e licença. Workflow histórico condicionado ao repositório antigo. Revisar agendamento antes da transição |
+| Identidade e política de provedores · sessões de Livra.me e Lucro de Bordo | [conta · c8deab1](https://github.com/GuinalzID/conta/commit/c8deab14ee5a58fbb6b4d9b57ad86d27a5adb1e2) (privado) | 5 testes, incluindo transação descartável, vínculo ocupado, último acesso, rejeição de nonce, dois emissores sintéticos, SSO, revogação em duas instâncias e integração com o Worker v1 | Qualificar provedores reais e marcas, rotação, expurgo, limites, recuperação e comparação isolada com Better Auth. Não substituir Firebase antes de paridade |
+| Consulta antes e depois do cálculo, SDK e perfis | [ServiceProvider · 9c7c589](https://github.com/GuinalzID/ServiceProvider/commit/9c7c589f28017f5903d99717cfd2fcf3a226d467) | 2 testes do bundle e ensaio integrado com a Conta. Expiração em voo requer 2 leituras e 1 cálculo. Troca de cliente, ausência de vínculo e saída impedem entrega | Comprovar perfis nos apps reais, bloqueio em outras abas, consentimento, acessibilidade, permanência, benefício não financeiro e representação pública versionada |
+| [#2](https://github.com/GuinalzID/RCF-transversal/issues/2) · estudo e referência inativa | [mirroring-from-free-to-paid · 4d34601](https://github.com/GuinalzID/mirroring-from-free-to-paid/commit/4d346011b84c482774b20d6826bf54c4b4358653) (privado) | 9 testes com API simulada, Git local e recuperação e actionlint 1.7.12. [Issue de implementação com estudo integral](https://github.com/GuinalzID/mirroring-from-free-to-paid/issues/1) | Aprovação operacional do par, termos, orçamento e ensaio de envio e retorno em Publicados. Sem autorização para alterar o hub neste trabalho |
+
+O histórico original do gestor fica no acervo e no novo repositório. A origem permanece operacional. Os recortes de consumidores são referência e casos de paridade, sem duplicar a propriedade do motor. O cliente comercial v1 continua mantido em Assinaturas durante a compatibilidade. ServiceProvider integra suas entradas públicas por hash. Não lançar os pacotes privados de desenvolvimento.
+
+## Ponto de controle
+
+As cinco pontas locais conferem com [inventario.json](inventario.json). As árvores estavam limpas. Gestor e Livra.me web tinham respectivamente 30 e 4 commits locais além das remotas dev 5c21b45 e 72062c5. As três outras pontas coincidiam com dev. A primeira entrada normativa FT-001 do gestor conserva a indicação de validação humana pendente no arquivo individual. Não inferir conclusão pela ausência no resumo. FT-053 do Lucro é a transferência de uma frente, com dois documentos de origem. FT-034 do Livra.me web pertence às séries. Não confundir com a homônima do Lucro.
+
+Os dois TODO.ia.md de Livra.me tinham o mesmo blob 7979c33 sem itens de integração após o cabeçalho. A fila de LucroDeBordo/core 5200b5c preserva v16, painéis, despesas e separação de CORE e UI em suas origens. A transição de login do web permanece vinculada à FT-053. A fila histórica 5837386 não é um segundo ponto de execução. Não foram encontrados TODOs canônicos no gestor ou no web do Lucro.
+
+| Origem | Estado | Demanda | Tratamento |
+| --- | --- | --- | --- |
+| [jcempro/assinaturas-api#2](https://github.com/jcempro/assinaturas-api/issues/2) | aberta | Avaliar e viabilizar reciprocidade por indicação com vínculo verificável e bônus de acesso gratuito | Indicação inativa, falta decisão e prova legítima |
+| [jcempro/assinaturas-api#1](https://github.com/jcempro/assinaturas-api/issues/1) | aberta | Implementar doações e reciprocidade funcional sem assinatura por contribuições financeiras e não financeiras | APO1–6, preservar aceite local da FT-008 e vedação de lançamento |
+| [livra-me/core#8](https://github.com/livra-me/core/issues/8) | aberta | Bloquear releases até que Rust entregue o CORE completo e autônomo em todos os alvos nativos e WASM | Dependência do consumidor, manter bloqueio de release e motor na origem |
+| [LucroDeBordo/lucrodebordo#1](https://github.com/LucroDeBordo/lucrodebordo/issues/1) | encerrada | Estudar e comparar direções cromáticas para a identidade visual do Lucro de Bordo | Histórico da origem, sem transferência de responsabilidade |
+| [livra-me/livra.me#3](https://github.com/livra-me/livra.me/issues/3) | encerrada | Estudo e avaliação de novas paletas de cores para a identidade visual do Livra.me | Histórico da origem, sem transferência de responsabilidade |
+| [LucroDeBordo/core#5](https://github.com/LucroDeBordo/core/issues/5) | encerrada | Desacoplar CORE e UI/UX em produtos independentes e integráveis | Referência de experiência e separação, sem portar o motor |
+| [LucroDeBordo/core#4](https://github.com/LucroDeBordo/core/issues/4) | encerrada | Revisar e aprimorar a consistência, clareza e usabilidade da UI/UX do Lucro de Bordo | Referência de experiência e separação, sem portar o motor |
+| [livra-me/livra.me#2](https://github.com/livra-me/livra.me/issues/2) | encerrada | Avaliar a viabilidade jurídica e estruturar o modelo de contribuições e reciprocidade do Livra.me | Preservar restrição de apoio em livrame |
+| [livra-me/livra.me#1](https://github.com/livra-me/livra.me/issues/1) | encerrada | Identificar a manutenção profissional e disponibilizar consulta de certificação ANBIMA | Histórico da origem, sem transferência de responsabilidade |
+| [livra-me/core#7](https://github.com/livra-me/core/issues/7) | aberta | Desacoplar CORE e UI/UX em produtos independentes e integráveis | Dependência do consumidor, manter bloqueio de release e motor na origem |
+| [livra-me/core#6](https://github.com/livra-me/core/issues/6) | encerrada | Integrar “Seu produto aqui” às opções do combobox de rentabilidade | Histórico da origem, sem transferência de responsabilidade |
+| [livra-me/core#5](https://github.com/livra-me/core/issues/5) | encerrada | Avaliar a necessidade do repositório `livra-me.github.io` | Histórico da origem, sem transferência de responsabilidade |
+| [livra-me/core#4](https://github.com/livra-me/core/issues/4) | encerrada | Transferir a governança e o domínio de consolidação de índices e indicadores econômicos para jcempro/indices | Histórico da origem, sem transferência de responsabilidade |
+| [livra-me/core#3](https://github.com/livra-me/core/issues/3) | encerrada | Corrigir regressão na animação do Hero da Home | Histórico da origem, sem transferência de responsabilidade |
+| [livra-me/core#2](https://github.com/livra-me/core/issues/2) | encerrada | Evoluir o produto para arquitetura híbrida: App Web + publicação de conteúdo Markdown | Histórico da origem, sem transferência de responsabilidade |
+| [livra-me/core#1](https://github.com/livra-me/core/issues/1) | encerrada | Adicionar CTA não selecionável ao seletor de rentabilidades | Histórico da origem, sem transferência de responsabilidade |
+| [LucroDeBordo/core#3](https://github.com/LucroDeBordo/core/issues/3) | encerrada | [FEATURE/CALCULATOR] Ampliar custos padronizados, implementar custo de reposicionamento e aprimorar persistência e gerenciamento de cálculos | Histórico da origem, sem transferência de responsabilidade |
+| [LucroDeBordo/core#2](https://github.com/LucroDeBordo/core/issues/2) | encerrada | [UI/UX/ARCHITECTURE] Reestruturar e segregar configurações por domínio, com painéis especializados e persistência coerente | Histórico da origem, sem transferência de responsabilidade |
+| [LucroDeBordo/core#1](https://github.com/LucroDeBordo/core/issues/1) | encerrada | [UI/UX] Reestruturar e aprimorar a interface, a experiência de uso e a apresentação dos resultados | Histórico da origem, sem transferência de responsabilidade |
+
+## Ensaio e reversão
+
+```mermaid
+flowchart LR
+ A["Acervo auditado"] --> B["Adoção em dev"]
+ B --> C["Ensaios locais sintéticos"]
+ C --> D{"Paridade, reconciliação e aceite?"}
+ D -->|Não| E["Manter autoridade anterior"]
+ E --> F["Registrar divergência e repetir ensaio"]
+ D -->|Sim| G["Corte supervisionado com backup"]
+ G --> H{"Divergência?"}
+ H -->|Sim| I["Suspender promoção e conciliar eventos"]
+ I --> E
+ H -->|Não| J["Observar antes de arquivar o gestor"]
+```
+
+1. Em clones completos nas revisões acima, usar Node 24 e instalar dependências pelo lock com scripts automáticos desabilitados. Em Assinaturas executar `npm run build`, `npm test`, `npm run test:lib`, `npm run test:publico` e `npm run test:web` com os navegadores da versão travada.
+2. Em ServiceProvider executar `npm run build -- ../assinaturas/dist/sdk` e `npm test`. Na Conta privada, com os vizinhos nesses nomes, usar `INTEGRAR=1` no ambiente e `npm test`. O transporte em memória usa módulos reais e duas bases SQLite locais. Não representa D1 remoto ou login em provedor real.
+3. Comparar Livra.me, Lucro e terceiro produto em sequência. Conferir operação gratuita, consentimento, login, troca, pagamento de teste, estorno, falhas e saída. Inventariar ambos os domínios antigos, definir origem separada da API e testar DNS, TLS, CSP, CORS, callbacks, webhooks, chaves, remetentes e reversão antes de alterar clientes.
+4. Em divergência, reter tráfego na versão anterior e conciliar revisões, identidade e eventos aceitos. Sem repetir débitos ou efeitos. A janela de transição exige novo inventário e backup restaurável. Até o aceite a volta consiste em manter os serviços originais, sem qualquer migração remota.
+
+As referências de planejamento do RCF foram reconferidas em [Workers](https://developers.cloudflare.com/workers/platform/limits/), [D1](https://developers.cloudflare.com/d1/platform/pricing/) e [limites de D1](https://developers.cloudflare.com/d1/platform/limits/). Não houve medição da conta de produção ou de economia paga.

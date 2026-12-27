@@ -18,3 +18,13 @@ O GuinalzID oferece identidade federada e acesso comercial aos sites e aplicativ
 `acervo/` e `evidencias/` são registros históricos. Conservar os nomes, endereços, instruções locais, comandos, versões e licenças originais para auditoria. Não executar a partir deles publicação, instalação de hooks, migração remota ou ativação de serviços. Os fluxos de CI arquivados estão fora da raiz de workflows. Os dados dos ensaios não credenciam um ambiente real.
 
 A transferência de arquivos é uma etapa de preservação. A adoção nos repositórios executáveis, a publicação dos domínios e a saída dos sistemas anteriores dependem das provas descritas no RCF.
+
+## Desenvolvimento
+
+A [matriz de adoção](ADOCAO.md) liga origens, issues, revisões, ensaios e impedimentos. Consulte o [perfil de integração](_RCF/transicao.md) e o [limite do piloto de publicação](_RCF/espelhamento.md). Para verificar o acervo, usar Python 3 e `python verificar.py` em clone completo. Para a documentação, Node 24, `npm ci --ignore-scripts`, Chromium da versão travada do Playwright e `npm test`.
+
+[Governança](AGENTS.md) · [Contrato](RCF.md) · [Frentes](handoff.md)
+
+## Autoria, repositório e licença
+
+[GuinalzID/RCF-transversal](https://github.com/GuinalzID/RCF-transversal). Autoria no histórico Git. Licença do produto pendente. A governança Axiotrel mantém MPL-2.0 e os componentes conservam seus avisos de origem.

@@ -1,3 +1,7 @@
+## Verificação normativa
+
+FT-007, RCF §12 APO1–6. Acréscimo de 3.808 bytes (cerca de 950 tokens estimados a quatro bytes por token) na mesma leitura, seis contratos novos de escolha, fronteiras, pagamento e validação. Sem substituição das 91 entradas anteriores. Rastreio oficial validou 97/97. Módulos alcançáveis e alvos relativos presentes. Não antecipar ativação da FT-008. A correção independente de E1–E3 e MP3 segue na FT-002.
+
 # FT-007 e FT-008 · Apoio e pagamentos
 
 Titular via chat em 27/12/2026. [Pedido](../../requests/FT-007/request.md) b43808ba87b24ba8f158a8fab8b678170dfd53761440154ba61fe388037f2e11, [corpo aprovado](../../requests/FT-007/adendo-01.md) fe6b9f101c6b776a53e4204129a31e1f5d3052a91f1b7b1c3ee1652178ed42ce (SHA-256, LF). [github:jcempro/assinaturas-api#1](https://github.com/jcempro/assinaturas-api/issues/1) · Implementar doações e reciprocidade funcional sem assinatura por contribuições financeiras e não financeiras. Aceite local do parecer FT-006. Inbox de governança em simulação apenas, pois o destino configurado é outro repositório. Sem alteração remota ou aprovação da #2.

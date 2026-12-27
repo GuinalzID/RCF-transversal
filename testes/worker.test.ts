@@ -23,7 +23,8 @@ import { comprovar } from "../src/dominio/beneficios/prova";
 
 // Os ensaios de D1 não consultam Google. A validação real da biblioteca com
 // chave de teste independente é exercitada em identidade.test.ts.
-vi.mock("jose", () => ({
+vi.mock("jose", async (real) => ({
+  ...(await real<typeof import("jose")>()),
   createRemoteJWKSet: () => null,
   jwtVerify: async (
     _token: string,
@@ -192,6 +193,7 @@ beforeAll(async () => {
     "0003-avulsos",
     "0004-rodadas",
     "0005-apoios",
+    "0006-hibrida",
   ]
     .map((nome) => readFileSync("migracoes/d1/" + nome + ".sql", "utf8"))
     .join("\n")
@@ -1540,4 +1542,407 @@ it("B3 recusa evidência se a campanha foi retirada durante a verificação", as
   } finally {
     e.PROVAS = anterior;
   }
+});
+
+import { lerArquivo } from "../src/worker/arquivos";
+import { par } from "./chaves";
+import { publicar } from "../src/worker/publicar";
+import { medidas, leitorPublico } from "../src/sdk/publico";
+import { gerarHashHibrido } from "../src/sdk/documento";
+import { criarRevalidador, verificarComprovante } from "../src/sdk/hibrida";
+import { reservarDocumento } from "../src/worker/identidade/documento";
+import { politica } from "../src/worker/ambiente";
+
+const produtoH = "atelie";
+const h = {
+  exigirCpf: false,
+  modoRevalidacao: "temporaria" as const,
+  limiteRevogacaoSegundos: 60,
+  atrasoMaximoSegundos: 30,
+};
+async function prepararHibrida() {
+  await e.DB.batch([
+    e.DB.prepare("INSERT OR IGNORE INTO produtos VALUES('atelie',1,?,1)").bind(
+      JSON.stringify(p),
+    ),
+    e.DB.prepare(
+      "INSERT OR IGNORE INTO ofertas VALUES('atelie','pro','anual',1,?,?,NULL)",
+    ).bind(JSON.stringify(oferta), inicio),
+    e.DB.prepare(
+      "INSERT OR IGNORE INTO vinculos SELECT 'atelie',emissor,sujeito,titular,papel FROM vinculos WHERE produto='alfa' AND titular='titular'",
+    ),
+  ]);
+  const raiz = await par("raiz"),
+    chave = await par("primeira"),
+    agora = Date.now();
+  const r = {
+    origem,
+    ambiente: "teste" as const,
+    produto: produtoH,
+    raiz: raiz.publica,
+  };
+  const op = {
+    agora,
+    expira: agora + 120000,
+    revisao: 7,
+    raiz: raiz.privada,
+    chaves: [chave.publica],
+  };
+  const pub = await publicar(e, r, op);
+  return { r, op, pub, chave };
+}
+it("PUB1–3 valida assinatura, escopo, revisão, publicação parcial, rotação e vencimento", async () => {
+  const { r, op, pub } = await prepararHibrida();
+  let arquivos = pub.textos,
+    tempo = op.agora;
+  const obter = vi.fn(async (u: RequestInfo | URL, init?: RequestInit) => {
+    expect(init?.credentials).toBe("omit");
+    expect(init?.headers).toBeUndefined();
+    return new Response(arquivos.get(String(u).split("/atelie/")[1]) ?? "{}", {
+      headers: { "content-type": "application/json" },
+    });
+  });
+  const ler = leitorPublico(r, obter, () => tempo);
+  expect((await ler()).ofertas).toHaveLength(1);
+  expect([...arquivos.values()].join("")).not.toMatch(
+    /usuario|titular|idPessoa|idAutenticacao|cpf|checkout|conta|portal|assinatura|consultaHibrida/i,
+  );
+  await ler();
+  expect(obter).toHaveBeenCalledTimes(3);
+  const nova = await par("segunda");
+  const prox = await publicar(e, r, {
+    ...op,
+    revisao: 8,
+    chaves: [...op.chaves, nova.publica],
+  });
+  arquivos = new Map(prox.textos);
+  arquivos.delete("revisoes/8/chaves.json");
+  expect((await ler(8)).revisao).toBe(7);
+  arquivos = prox.textos;
+  expect((await ler(8)).chaves).toHaveLength(2);
+  arquivos = pub.textos;
+  expect((await ler(9)).revisao).toBe(8);
+  await expect(
+    leitorPublico(
+      { ...r, origem: "https://outra.example" },
+      obter,
+      () => tempo,
+    )(),
+  ).rejects.toThrow();
+  arquivos = new Map(pub.textos);
+  arquivos.set(
+    "revisoes/7/catalogo.json",
+    arquivos.get("revisoes/7/catalogo.json") + " ",
+  );
+  await expect(leitorPublico(r, obter, () => tempo)()).rejects.toThrow();
+  arquivos.set("manifesto.json", "{}");
+  tempo = op.expira;
+  await expect(ler()).rejects.toThrow();
+});
+it("POL1–4, APIH1–3, uma autenticação, decisão atual, assinatura, reuso, atraso e revogação em D1", async () => {
+  const { pub, chave } = await prepararHibrida();
+  const arquivo = JSON.stringify({
+    tipo: "configuracao",
+    formato: "1.1",
+    produto: produtoH,
+    ambiente: "teste",
+    revisao: 2,
+    requer: ["consulta-hibrida-v1"],
+    geradoEm: inicio,
+    dados: { politica: { ...p, consultaHibrida: h } },
+  });
+  const manifesto = {
+    produto: produtoH,
+    caminho: "configuracao.json",
+    destino: "teste",
+    versao: "1.1",
+    revisao: 2,
+    midia: "application/json",
+    ...(await medidas(arquivo)),
+  };
+  let atraso = 30;
+  e.HIBRIDA = {
+    atelie: {
+      limiteSegundos: 60,
+      origemAutorizada: async (m) => m.sha256 === manifesto.sha256,
+      aferir: async () => ({
+        atrasoSegundos: atraso,
+        validoAte: Date.now() + 60000,
+      }),
+      emissao: {
+        kid: "primeira",
+        privada: chave.privada,
+        conjunto: pub.conjunto,
+      },
+    },
+  };
+  await expect(
+    lerArquivo(
+      new TextEncoder().encode(arquivo),
+      manifesto,
+      async () => true,
+      "1.0",
+    ),
+  ).rejects.toThrow();
+  for (const invalida of [
+    { ...h, atrasoMaximoSegundos: 31 },
+    { ...h, exigirCpf: "sim" },
+    { ...h, config: true },
+    { modoRevalidacao: "online" },
+  ]) {
+    expect(() =>
+      politica({ ...p, consultaHibrida: invalida } as Politica, "teste"),
+    ).toThrow();
+  }
+  const configurar = (confirmar: boolean) =>
+    pedir(
+      "admin/configuracao",
+      { anterior: 1, arquivo, manifesto, confirmar },
+      undefined,
+      produtoH,
+    );
+  expect((await configurar(true)).status).toBe(409);
+  expect((await configurar(false)).body).toMatchObject({
+    aplicada: false,
+    revisao: 2,
+  });
+  expect((await configurar(true)).body).toMatchObject({ aplicada: true });
+  expect((await configurar(true)).status).toBe(409);
+  expect((await pedir("resumo")).status).toBe(404);
+  const app = () =>
+    pedir("comprovante", undefined, undefined, produtoH, "abc", {
+      "X-Contexto": "aplicativo",
+    });
+  expect((await app()).body.prova).toBeUndefined();
+  expect(
+    (await pedir("comprovante", undefined, undefined, produtoH)).status,
+  ).toBe(403);
+  expect(
+    (await pedir("resumo?idPessoa=terceiro", undefined, undefined, produtoH))
+      .status,
+  ).toBe(400);
+  await e.DB.prepare(
+    "INSERT INTO direitos VALUES(?,'titular','caderno','teste','bonus','pro',?,?,NULL,'1')",
+  )
+    .bind(produtoH, inicio, fim)
+    .run();
+  const verificar = vi.spyOn(e.IDENTIDADE!, "fetch");
+  const resumo = await pedir("resumo", undefined, undefined, produtoH);
+  expect(verificar).toHaveBeenCalledOnce();
+  verificar.mockRestore();
+  expect(resumo.body).toMatchObject({
+    sobDemanda: false,
+    contratos: { itens: [] },
+    identificacao: { tipoAutenticacao: "idp", idAutenticacao: "usuario" },
+    direitos: { revisao: 1 },
+  });
+  await e.DB.batch(
+    Array.from({ length: 21 }, (_, i) =>
+      e.DB.prepare(
+        "INSERT INTO contratos VALUES(?,'titular',?,'pro','anual',1,'pix',?,'encerrado',?,?,'manual')",
+      ).bind(produtoH, "contrato-" + i, inicio, inicio, fim),
+    ),
+  );
+  const pagina = await pedir("resumo", undefined, undefined, produtoH);
+  expect(pagina.body.revisaoContratos).toBe(21);
+  expect(pagina.body.contratos.itens).toHaveLength(20);
+  const restante = await pedir(
+    "assinaturas?cursor=" + pagina.body.contratos.proximoCursor,
+    undefined,
+    undefined,
+    produtoH,
+  );
+  expect(restante.body.itens).toHaveLength(1);
+  const consumidor = criarCliente({
+    baseUrl: "https://gestor.example",
+    produto: produtoH,
+    obterToken: async () => "abc",
+  });
+  const rede = vi.fn((u: URL, init: RequestInit) =>
+    atender(new Request(u, init), e),
+  );
+  vi.stubGlobal("fetch", rede);
+  try {
+    const a = await consumidor.consultarComprovante();
+    if (a.tipo !== "sucesso" || !a.dados.prova)
+      throw Error(
+        "emissao " + a.tipo + " " + (a.tipo === "erro" ? a.codigo : ""),
+      );
+    const { prova, ...d } = a.dados;
+    expect(d.identificacao.idPessoa).toBe(resumo.body.identificacao.idPessoa);
+    const ctx = {
+      ...d,
+      conjunto: pub.conjunto,
+      revogadas: [],
+      expira: pub.conjunto.expira,
+      revisaoDireitos: 1,
+      temporaria: true,
+    };
+    let tempo = Date.parse(d.direitos.verificadoEm) + 4000;
+    const validar = (provaAtual: string, c = ctx) =>
+      verificarComprovante(provaAtual, c, "caderno", () => tempo);
+    expect(await validar(prova)).toEqual(d);
+    for (const x of [
+      { produto: "livrame" },
+      { sessao: "troca" },
+      { identificacao: { ...d.identificacao, idAutenticacao: "troca" } },
+      { revisaoDireitos: 2 },
+      { revisaoVinculo: 5 },
+      { revisaoPolitica: 3 },
+      { expira: tempo },
+      { conjunto: { ...pub.conjunto, chaves: [] } },
+    ])
+      await expect(validar(prova, { ...ctx, ...x })).rejects.toThrow();
+    await expect(validar(prova.slice(0, -5) + "aaaaa")).rejects.toThrow();
+    const chamada = vi.fn(async () => a),
+      mem = criarRevalidador(
+        chamada,
+        () => ctx,
+        () => tempo,
+      );
+    expect(await mem.decidir("caderno")).toMatchObject({
+      origem: "online",
+      estado: "ativo",
+    });
+    expect(await mem.decidir("caderno")).toMatchObject({
+      origem: "memoria",
+      validoAte: tempo + 26000,
+    });
+    expect(chamada).toHaveBeenCalledOnce();
+    expect(
+      await mem.entregar("caderno", async () => {
+        tempo += 26000;
+        return "privado";
+      }),
+    ).toBeUndefined();
+    expect(chamada).toHaveBeenCalledTimes(2);
+    await expect(validar(prova)).rejects.toThrow();
+    expect((await mem.decidir("caderno")).estado).toBe(
+      "Direito não confirmado",
+    );
+    atraso = 31;
+    expect((await app()).body).toMatchObject({
+      politica: { modoRevalidacao: "online" },
+    });
+    const online = criarRevalidador(consumidor.consultarComprovante, () => ctx);
+    for (let i = 0; i < 2; i++)
+      expect((await online.decidir("caderno")).estado).toBe("ativo");
+    expect(rede).toHaveBeenCalledTimes(3);
+    await e.DB.prepare("UPDATE direitos SET revogado=? WHERE produto=?")
+      .bind(new Date().toISOString(), produtoH)
+      .run();
+    expect((await online.decidir("caderno")).estado).toBe("inativo");
+    const falha = criarRevalidador(
+      async () => {
+        throw Error("rede");
+      },
+      () => ctx,
+    );
+    expect(await falha.decidir("caderno")).toEqual({
+      estado: "Direito não confirmado",
+    });
+    const proxima = JSON.stringify({
+      ...JSON.parse(arquivo),
+      revisao: 3,
+      dados: {
+        politica: {
+          ...p,
+          consultaHibrida: { ...h, modoRevalidacao: "online" },
+        },
+      },
+    });
+    const novoManifesto = {
+      ...manifesto,
+      revisao: 3,
+      ...(await medidas(proxima)),
+    };
+    e.HIBRIDA.atelie.origemAutorizada = async (m) =>
+      m.sha256 === novoManifesto.sha256;
+    const mudar = (confirmar: boolean) =>
+      pedir(
+        "admin/configuracao",
+        { anterior: 2, arquivo: proxima, manifesto: novoManifesto, confirmar },
+        undefined,
+        produtoH,
+      );
+    expect((await mudar(false)).body.esperaSegundos).toBe(30);
+    expect((await mudar(true)).status).toBe(409);
+    const anterior = Date.now();
+    const relogio = vi.spyOn(Date, "now").mockReturnValue(anterior + 31000);
+    try {
+      expect((await mudar(true)).body.aplicada).toBe(true);
+    } finally {
+      relogio.mockRestore();
+    }
+    expect(
+      (await pedir("admin/painel", undefined, undefined, produtoH)).body
+        .revisaoConfiguravel,
+    ).toBe(3);
+    const inicial = Date.now(),
+      cpu = process.cpuUsage();
+    const lote = await Promise.all(Array.from({ length: 8 }, app));
+    expect(lote.every((x) => x.status === 200 && !x.body.prova)).toBe(true);
+    const uso = process.cpuUsage(cpu);
+    console.info(
+      "TAH1",
+      JSON.stringify({
+        leituras: lote.length,
+        ms: Date.now() - inicial,
+        cpuProcessoMicros: uso.user + uso.system,
+        bytes: Buffer.byteLength(JSON.stringify(lote[0].body)),
+        bytesAtivo: Buffer.byteLength(JSON.stringify(a.dados)),
+      }),
+    );
+  } finally {
+    vi.unstubAllGlobals();
+    consumidor.encerrar();
+  }
+}, 30000);
+it("VIN1–4 documento sintético, escopo, unicidade em corrida e repetição", async () => {
+  const cpf = "01234567890",
+    produto = "gama";
+  const id = await gerarHashHibrido(cpf, produto, "teste");
+  expect(await gerarHashHibrido("012.345.678-90", produto, "teste")).toBe(id);
+  expect(await gerarHashHibrido(cpf, "beta", "teste")).not.toBe(id);
+  await expect(
+    gerarHashHibrido("01234567891", produto, "teste"),
+  ).rejects.toThrow();
+  const config = politica(
+    { ...p, consultaHibrida: { ...h, exigirCpf: true } },
+    "teste",
+  );
+  const reservar = (titular: string) =>
+    reservarDocumento(e, config, produto, {
+      titular,
+      perfil: "portal",
+      papel: "titular",
+      expira: Date.now() + 90000,
+      forte: true,
+      emissor: "teste",
+      sujeito: titular,
+    });
+  await expect(reservar("a")).rejects.toMatchObject({ status: 403 });
+  e.HIBRIDA = {
+    gama: {
+      limiteSegundos: 60,
+      aferir: async () => ({ atrasoSegundos: 0, validoAte: 0 }),
+      documento: async (produto, emissor, sujeito) => ({
+        produto,
+        emissor,
+        sujeito,
+        cpfSintetico: cpf,
+        expira: Date.now() + 90000,
+      }),
+    },
+  };
+  const resultados = await Promise.allSettled(["a", "b"].map(reservar));
+  expect(resultados.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+  const registros = await e.DB.prepare(
+    "SELECT * FROM documentos WHERE produto=?",
+  )
+    .bind(produto)
+    .all<{ titular: string; identificador: string }>();
+  expect(registros.results[0].identificador).toBe(id);
+  expect(JSON.stringify(registros.results)).not.toContain(cpf);
+  await reservar(registros.results[0].titular);
 });

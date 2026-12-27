@@ -3,6 +3,7 @@ import { type Ambiente, exige, Falha, politica, iso, digest } from "./ambiente";
 import { autenticar } from "./identidade/sessao";
 import { comando } from "./http/comandos";
 import { receber, reconciliar } from "./pagamentos/eventos";
+import { consultarHibrida } from "./http/hibrida";
 import { direitos, listar } from "./http/consultas";
 import { consultarApoios } from "./pagamentos/apoios";
 import { alterar } from "./http/mutacoes";
@@ -14,6 +15,7 @@ import {
   uuid,
   validar,
   conferirDireitos,
+  lerJson,
 } from "../sdk/validacao";
 
 /** API v1. Falhas desconhecidas são sanitizadas na fronteira do serviço. */
@@ -58,7 +60,10 @@ export async function atender(req: Request, e: Ambiente): Promise<Response> {
       .bind(produto)
       .first<{ configuracao: string; revisao: number }>();
     exige(row, 404, "produto");
-    const p = politica(JSON.parse(row.configuracao), e.AMBIENTE);
+    const p = politica(
+      lerJson(row.configuracao) as import("./ambiente").Politica,
+      e.AMBIENTE,
+    );
     if (origem) {
       exige(
         e.ORIGENS.split(",").includes(origem) && p.origens.includes(origem),
@@ -159,6 +164,8 @@ export async function atender(req: Request, e: Ambiente): Promise<Response> {
       );
       status = resultado.status;
       dados = resultado.dados;
+    } else if (rota === "resumo" || rota === "comprovante") {
+      dados = await consultarHibrida({ ...ctx, s: s! }, rota === "resumo");
     } else if (rota === "apoios") {
       dados = await consultarApoios({ ...ctx, s: s! });
     } else if (rota === "direitos") {

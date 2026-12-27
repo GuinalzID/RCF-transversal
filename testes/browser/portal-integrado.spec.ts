@@ -3,9 +3,7 @@ import { test, expect } from "@playwright/test";
 import { resolve } from "node:path";
 
 /** Compila a variante integrada em memória e intercepta todo o tráfego, sem credenciais ou porta adicional. */
-test("sessão de teste e apoio confirmado pelo histórico, sem segundo envio", async ({
-  page,
-}) => {
+async function compilar(area: "portal" | "admin") {
   const { build } = await import("vite");
   const saida = await build({
     logLevel: "silent",
@@ -13,7 +11,7 @@ test("sessão de teste e apoio confirmado pelo histórico, sem segundo envio", a
     build: {
       write: false,
       emptyOutDir: false,
-      rollupOptions: { input: [resolve("src/site/portal/index.html")] },
+      rollupOptions: { input: [resolve("src/site/" + area + "/index.html")] },
     },
   });
   const arquivos = new Map<string, string | Buffer>();
@@ -25,6 +23,12 @@ test("sessão de teste e apoio confirmado pelo histórico, sem segundo envio", a
         arq.type === "chunk" ? arq.code : Buffer.from(arq.source),
       );
   }
+  return arquivos;
+}
+test("sessão de teste e apoio confirmado pelo histórico, sem segundo envio", async ({
+  page,
+}) => {
+  const arquivos = await compilar("portal");
   const origem = "https://portal.example",
     destino = "https://checkout.example",
     referencia = crypto.randomUUID();
@@ -43,6 +47,7 @@ test("sessão de teste e apoio confirmado pelo histórico, sem segundo envio", a
       faixas: [{ piso: 100, periodo: "mensal", recurso: "caderno" }],
     },
   };
+  let resumos = 0;
   const envios: unknown[] = [];
   let aprovado = false;
   const agora = new Date().toISOString(),
@@ -73,7 +78,12 @@ test("sessão de teste e apoio confirmado pelo histórico, sem segundo envio", a
           token: "sintetico",
           expira: Date.parse(fim),
           produtos: [
-            { id: "livro", nome: "Livro", origensCheckout: [destino] },
+            {
+              id: "livro",
+              nome: "Livro",
+              hibrida: true,
+              origensCheckout: [destino],
+            },
           ],
         },
       });
@@ -94,6 +104,36 @@ test("sessão de teste e apoio confirmado pelo histórico, sem segundo envio", a
         },
       });
     if (path.endsWith("/planos")) return responder({ ofertas: [] });
+    if (path.endsWith("/resumo")) {
+      resumos++;
+      const base = {
+        versao: 1,
+        produto: "livro",
+        requisicao: req.headers()["x-request-id"],
+      };
+      return responder({
+        ambiente: "teste",
+        identificacao: {
+          idPessoa: "opaco",
+          idAutenticacao: "usuario",
+          tipoAutenticacao: "idp",
+          emissor: "teste",
+          projeto: "portal",
+        },
+        revisaoPolitica: 1,
+        revisaoVinculo: 1,
+        revisaoContratos: 0,
+        sobDemanda: false,
+        contratos: { ...base, itens: [] },
+        direitos: {
+          ...base,
+          revisao: 1,
+          verificadoEm: agora,
+          validoAte: fim,
+          recursos: [],
+        },
+      });
+    }
     if (path.endsWith("/direitos"))
       return responder({
         revisao: 1,
@@ -155,6 +195,7 @@ test("sessão de teste e apoio confirmado pelo histórico, sem segundo envio", a
     page.getByText(/Pagamento confirmado.*Benefício concedido/),
   ).toBeVisible();
   await expect(link).toHaveCount(0);
+  expect(resumos).toBeGreaterThan(0);
   expect(envios).toEqual([
     {
       aceite: canal.aceite,
@@ -167,4 +208,98 @@ test("sessão de teste e apoio confirmado pelo histórico, sem segundo envio", a
       confirmar: true,
     },
   ]);
+});
+
+test("administração de teste exige prévia antes de confirmar a revisão", async ({
+  page,
+}) => {
+  const arquivos = await compilar("admin"),
+    origem = "https://admin.example",
+    produto = "livro";
+  let revisao = 1;
+  const chamadas: boolean[] = [];
+  await page.route("**/*", async (r) => {
+    const req = r.request(),
+      url = new URL(req.url()),
+      path = url.pathname;
+    if (url.origin !== origem) return r.abort();
+    const body = arquivos.get(path === "/admin/" ? "/admin/index.html" : path);
+    if (body)
+      return r.fulfill({
+        body,
+        contentType: path.endsWith(".js")
+          ? "application/javascript"
+          : path.endsWith(".css")
+            ? "text/css"
+            : "text/html",
+      });
+    const headers = { "Cache-Control": "no-store" };
+    if (path === "/sessao/admin")
+      return r.fulfill({
+        headers,
+        json: {
+          ambiente: "teste",
+          token: "ficticio",
+          expira: Date.now() + 90000,
+          produtos: [{ id: produto, nome: "Livro", origensCheckout: [] }],
+        },
+      });
+    if (req.headers().authorization !== "Bearer ficticio") return r.abort();
+    if (path.endsWith("/admin/painel"))
+      return r.fulfill({
+        headers,
+        json: {
+          produto,
+          ambiente: "teste",
+          papel: "admin",
+          ofertas: [],
+          auditoria: [],
+          divergencias: [],
+          antes: null,
+          leituras: 0,
+          revisaoConfiguravel: revisao,
+        },
+      });
+    if (!path.endsWith("/admin/configuracao")) return r.abort();
+    const { confirmar, anterior } = req.postDataJSON();
+    chamadas.push(confirmar);
+    if (confirmar) revisao = 2;
+    return r.fulfill({
+      headers,
+      json: {
+        produto,
+        ambiente: "teste",
+        anterior,
+        revisao: 2,
+        aplicada: confirmar,
+        validade: 30,
+        esperaSegundos: 0,
+        politica: {
+          exigirCpf: false,
+          modoRevalidacao: "online",
+          atrasoMaximoSegundos: 30,
+          limiteRevogacaoSegundos: 60,
+        },
+      },
+    });
+  });
+  await page.goto(origem + "/admin/");
+  await page.getByText("Revalidação do acesso · revisão 1").click();
+  const arquivo = {
+    name: "teste.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("{}"),
+  };
+  await page.getByLabel("Configuração privada").setInputFiles(arquivo);
+  await page.getByLabel("Manifesto de origem").setInputFiles(arquivo);
+  await page.getByRole("button", { name: "Conferir arquivos" }).click();
+  await expect(page.getByText(/CPF dispensado/)).toBeVisible();
+  expect(chamadas).toEqual([false]);
+  await page
+    .getByRole("button", { name: "Confirmar revisão 2 em teste" })
+    .click();
+  await expect(
+    page.getByText("Revalidação do acesso · revisão 2"),
+  ).toBeVisible();
+  expect(chamadas).toEqual([false, true]);
 });

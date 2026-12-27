@@ -3,9 +3,11 @@ import { useEffect, useState } from "preact/hooks";
 import { css, dinheiro, Mensagem, Referencia } from "../ui/componentes";
 import { centavosBRL } from "../dominio/cambio";
 import type { Oferta } from "../sdk/tipos";
+import { Configurar } from "./politica";
 import { privado, type SessaoWeb } from "../ui/sessao";
 /** Dados restritos ao produto, ambiente e papel devolvidos pela consulta administrativa. */
 interface Painel {
+  revisaoConfiguravel?: number;
   produto: string;
   ambiente: string;
   papel: string;
@@ -262,6 +264,21 @@ export function Admin({ sessao: s }: { sessao?: SessaoWeb }) {
           </select>
         </label>
       )}
+      {s &&
+        ambiente === "teste" &&
+        painel?.produto === produto &&
+        painel.papel === "admin" &&
+        painel.revisaoConfiguravel !== undefined && (
+          <Configurar
+            key={produto + ":" + painel.revisaoConfiguravel}
+            s={s}
+            produto={produto}
+            revisao={painel.revisaoConfiguravel}
+            ocupado={ocupado}
+            executar={executar}
+            atualizar={pagina}
+          />
+        )}
       {painel && (
         <div class={css.dupla}>
           <section>

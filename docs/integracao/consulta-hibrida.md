@@ -1,10 +1,10 @@
 <!-- jcempro/assinaturas-api · https://github.com/jcempro/assinaturas-api · RCF.md §13 · autoria e licença do produto não declaradas -->
-<!-- Redação assistida por IA · FT-010 · revisão humana pendente -->
+<!-- Redação assistida por IA · FT-010 aceita · FT-011 em teste -->
 # Como consultar planos e confirmar acesso
 
 [Guia](../README.md) / Integração / Consulta híbrida
 
-**Situação da entrega.** A arquitetura está especificada no [RCF, seção 13](../../RCF.md#13-consulta-híbrida-e-revalidação-por-produto). As novas rotas, a política e o publicador dependem da FT-011. Para usar a versão atual, seguir [HTTP e SDK](consumo.md). Os exemplos abaixo usam dados fictícios. Não inserir a nova configuração no ambiente atual. O leitor ainda rejeita a capacidade nova.
+**Situação da entrega.** A arquitetura está especificada no [RCF, seção 13](../../RCF.md#13-consulta-híbrida-e-revalidação-por-produto). A FT-011 implementa o fluxo em teste local com chaves efêmeras e contas fictícias. Os produtos sem a nova configuração continuam usando [HTTP e SDK](consumo.md). A amostra externa permanece independente.
 
 Imagine que Ana abre o aplicativo Ateliê, vê o preço do plano Pro e tenta exportar um desenho. A pergunta **“Quanto custa o Pro?”** tem resposta comum a todos. A pergunta **“Ana pode exportar agora?”** depende da conta, do pagamento e da hora. A arquitetura é híbrida porque combina um arquivo público para a primeira pergunta com uma decisão privada para a segunda.
 
@@ -74,6 +74,10 @@ O operador autorizado do gestor prepara a configuração. O desenvolvedor do apl
 | `requer` | `["consulta-hibrida-v1"]` | Capacidades obrigatórias. Um leitor antigo precisa recusar a importação para evitar ignorar uma regra de acesso. |
 | `dados.politica` | Objeto de configuração completo | O ponto indica onde entrar no arquivo. Abrir `dados` e depois `politica`. |
 
+**Como ensaiar a importação.** Aplique as migrações até `0006-hibrida.sql` no banco descartável. Em um produto de teste com fonte de origem autorizada, entre como administrador com autenticação reforçada. Em **Revalidação do acesso**, selecione `configuracao.json` e o manifesto privado de origem. Clique em **Conferir arquivos**. Compare a revisão e os prazos. A prévia interrompe novas emissões temporárias por até dez minutos. Espere o prazo indicado para que as provas anteriores vençam e confirme a revisão. Atualize o painel para conferir o número. Uma alteração concorrente exige nova prévia.
+
+A tela usa `POST /v1/produtos/{produto}/admin/configuracao` com o texto original em `arquivo`, o objeto `manifesto`, a revisão `anterior` e `confirmar` falso na prévia e verdadeiro na aplicação. O manifesto privado traz caminho, mídia, tamanho em bytes, SHA-256, revisão, produto, destino e versão. O adaptador privado `HIBRIDA` confere a origem com uma referência independente. A operação aceita a política inteira e permite mudar só a consulta híbrida e sua validade. Para recuar, use uma revisão superior em modo online. Preserve as tabelas e os vínculos.
+
 ### Exemplo A · Confirmar a cada utilização
 
 ```json
@@ -124,6 +128,8 @@ Produto antigo sem a capacidade e sem o novo bloco mantém o fluxo v1. Um bloco 
 
 O publicador lê os dados aprovados e seleciona as ofertas comuns a todos. Remove dados individuais e calcula quando será preciso atualizar preços, tarifas ou cotação. Uma nova assinatura de Ana altera o banco privado e dispensa nova publicação do catálogo.
 
+Para repetir o ensaio local, execute `npm run build` e depois `npm run test:publico`. O segundo comando gera a oferta gratuita de `amostra`, grava a referência pública de teste em `dist/raiz-teste.json`, fora do site, e verifica a leitura. O exemplo vence em uma hora. Cada execução isolada cria chaves novas e requer sua própria referência. Em uma rotação, mantenha a raiz confiável e as chaves públicas anteriores enquanto houver provas válidas. Nunca use as chaves do ensaio em outro ambiente.
+
 Exemplo de saída de teste sob a raiz de distribuição do site. O número 42 identifica o conjunto público e pode ser diferente da revisão 8 da configuração privada.
 
 ```text
@@ -172,10 +178,10 @@ A notificação automática do provedor é o *webhook*. Ela pode chegar depois q
 | --- | --- |
 | `GET /planos` | Leitura v1 de ofertas. Alternativa online quando a cópia pública não estiver disponível. |
 | `POST /contratacoes` | Portal ao confirmar a escolha. O Worker confere novamente os valores no servidor. |
-| `GET /resumo` · previsto | Portal após login ou atualização. Uma validação de sessão reúne identificação, direitos e primeira página dos contratos. |
+| `GET /resumo` · teste | Portal após login ou atualização. Uma validação de sessão reúne identificação, direitos e primeira página dos contratos. |
 | `GET /assinaturas` | Portal para páginas seguintes ou quando os contratos não couberem no resumo. Lista omitida não significa ausência de contratos. |
 | `GET /direitos` | Aplicativos v1 para consultar uma decisão online. |
-| `GET /comprovante` · previsto | Aplicativo integrado à política híbrida. Recebe identificação, decisão e política efetiva. Só recebe prova reutilizável se houver direito ativo e permissão para reutilizar. |
+| `GET /comprovante` · teste | Aplicativo integrado à política híbrida. Recebe identificação, decisão e política efetiva. Só recebe prova reutilizável se houver direito ativo e permissão para reutilizar. |
 
 ## 6. Conferir a prova e tratar um estorno
 
@@ -204,10 +210,10 @@ Usar apenas contas fictícias e ambiente de teste. Na aba **Rede** das ferrament
 | Caminho no repositório | Para que serve |
 | --- | --- |
 | `contratos/arquivos/configuracao-1.1.json` e `catalogo-1.1.json` na mesma pasta | Descrevem o formato dos documentos. Não guardar valores do produto nesses esquemas. |
-| `src/worker/arquivos.ts` e `src/worker/ambiente.ts` | Leem o envelope e validam a política. A FT-011 precisa reconhecer a nova capacidade e validar os novos campos. |
-| `src/worker/identidade/sessao.ts` e `migracoes/d1/` | Resolvem a sessão e definem a estrutura persistida. A reserva de CPF depende da implementação. |
-| `contratos/http/v1/openapi.json` e `src/sdk/index.ts` | Descrevem as chamadas implementadas e a biblioteca que as executa. Conferir a versão antes de usar as rotas previstas. |
+| `src/worker/arquivos.ts` e `src/worker/ambiente.ts` | Leem o envelope e validam a política. A capacidade obrigatória é `consulta-hibrida-v1`. |
+| `src/worker/identidade/sessao.ts` e `migracoes/d1/` | Resolvem a sessão e definem a estrutura persistida. O perfil sintético está em `src/sdk/documento.ts`. |
+| `contratos/http/v1/openapi.json` e `src/sdk/index.ts` | Descrevem as chamadas implementadas e a biblioteca que as executa. O portal usa `consultarResumo()` e o aplicativo usa `consultarComprovante()`. |
 | `src/worker/http/consultas.ts`, `src/worker/pagamentos/` e `src/portal/portal.tsx` | Ligam a leitura do banco, os eventos financeiros e a tela do cliente. |
-| `wrangler.jsonc` e `dist/web/` | Configuração de teste do Worker e saída gerada para o site. A rota pública descrita na seção 4 ainda depende da FT-011. |
+| `wrangler.jsonc` e `dist/web/` | Configuração de teste do Worker e saída gerada para o site. A publicação estática de teste usa `constructor/publico.mjs`. |
 
 Para continuar, consultar o [contrato de consulta híbrida](../../_RCF/consulta-hibrida.md), o [roteiro de testes](../operacao/ambientes.md), as [credenciais e respostas a incidentes](../operacao/seguranca.md) e a [conciliação financeira](../operacao/conciliacao.md).

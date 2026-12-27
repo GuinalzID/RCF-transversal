@@ -2,12 +2,29 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import type { Tarifa } from "../dominio/vigencia";
 import type { Oferta } from "../sdk/tipos";
-import { identificador, lerCorpo } from "../sdk/validacao";
+import { identificador, lerCorpo, validar } from "../sdk/validacao";
 export type Servico = { fetch: (pedido: Request) => Promise<Response> };
 export interface Ambiente {
   DB: D1Database;
   AMBIENTE: "teste" | "producao";
   ORIGENS: string;
+  HIBRIDA?: Record<
+    string,
+    {
+      publicacao?: import("../sdk/publico").Referencia;
+      documento?: import("./identidade/documento").FonteDocumento;
+      origemAutorizada?: (
+        m: import("./arquivos").Manifesto,
+      ) => Promise<boolean>;
+      limiteSegundos: number;
+      aferir: () => Promise<{ atrasoSegundos: number; validoAte: number }>;
+      emissao?: {
+        kid: string;
+        privada: CryptoKey;
+        conjunto: import("../sdk/publico").Conjunto;
+      };
+    }
+  >;
   IDENTIDADE?: Servico;
   PAGAMENTOS?: Servico;
   PROVAS?: Servico;
@@ -33,6 +50,7 @@ export type Politica = {
   tarifas: Partial<Record<Oferta["meios"][number], Tarifa>>;
   homologado: boolean;
   validadeSegundos: number;
+  consultaHibrida?: import("../sdk/tipos").Modelos["PoliticaHibrida"];
   apoio?: {
     publicado: true;
     produto: string;
@@ -71,7 +89,7 @@ export function exige(
 export function politica(p: Politica, ambiente: string) {
   if (p && p.moeda === undefined) p = { ...p, moeda: "BRL" };
   const campos =
-    "ambiente origens projeto portal admin fuso responsavel recursos provedor conta checkout moeda pais canal tarifas homologado validadeSegundos bonus ptax apoio".split(
+    "ambiente origens projeto portal admin fuso responsavel recursos provedor conta checkout moeda pais canal tarifas homologado validadeSegundos consultaHibrida bonus ptax apoio".split(
       " ",
     );
   exige(
@@ -107,6 +125,17 @@ export function politica(p: Politica, ambiente: string) {
     503,
     "configuracao",
   );
+  if ("consultaHibrida" in p) {
+    const h = p.consultaHibrida;
+    exige(
+      ambiente === "teste" &&
+        validar("PoliticaHibrida", h) &&
+        h.atrasoMaximoSegundos + p.validadeSegundos <=
+          h.limiteRevogacaoSegundos,
+      503,
+      "configuracao",
+    );
+  }
   new Intl.DateTimeFormat("pt-BR", { timeZone: p.fuso });
   for (const origem of [...p.origens, p.checkout])
     exige(

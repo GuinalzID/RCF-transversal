@@ -3,7 +3,7 @@ import { lerJson, validar } from "../sdk/validacao";
 import { politica, type Politica, digest, exige } from "./ambiente";
 import * as checks from "../sdk/gerado/arquivos.js";
 
-interface Manifesto {
+export interface Manifesto {
   caminho: string;
   midia: string;
   bytes: number;
@@ -54,7 +54,12 @@ export async function lerArquivo(
       ["1.0", "1.1"].includes(x.formato) &&
       ["catalogo", "configuracao"].includes(x.tipo) &&
       Array.isArray(x.requer) &&
-      x.requer.length === 0,
+      (x.requer.length === 0 ||
+        (leitor === "1.1" &&
+          x.tipo === "configuracao" &&
+          x.formato === "1.1" &&
+          x.requer.length === 1 &&
+          x.requer[0] === "consulta-hibrida-v1")),
     409,
     "formato-incompativel",
   );
@@ -78,7 +83,14 @@ export async function lerArquivo(
       exige(!ids.has(id), 409, "duplicada");
       ids.add(id);
     }
-  } else politica(x.dados.politica!, x.ambiente);
+  } else {
+    const p = politica(x.dados.politica!, x.ambiente);
+    exige(
+      Boolean(p.consultaHibrida) === (x.requer.length === 1),
+      409,
+      "capacidade",
+    );
+  }
   return {
     original: texto,
     somenteLeitura: leitor === "1.0" && x.formato === "1.1",

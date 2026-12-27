@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { it, expect } from "vitest";
 
 /** Exercita a base SQL compatível em cópia local, sem declarar recuperação de D1 remoto. */
-it("restaura aceite e fila, protege histórico e mantém consulta indexada após 0005", async () => {
+it("restaura aceite e fila, protege histórico e mantém consulta indexada após 0006", async () => {
   mkdirSync("dist", { recursive: true });
   const pasta = mkdtempSync("dist/restauracao-"),
     arquivo = join(pasta, "teste.sqlite");
@@ -31,12 +31,17 @@ it("restaura aceite e fila, protege histórico e mantém consulta indexada após
  INSERT INTO ofertas VALUES('livro','plano','oferta',1,'{}','2026',NULL);
  INSERT INTO contratos VALUES('livro','a','origem','plano','oferta',1,'pix','2026','ativo','2026','2027','manual');`);
     migrar("0005-apoios");
+    migrar("0006-hibrida");
     db.exec(`INSERT INTO contratos VALUES('livro','a','pendencia',NULL,NULL,1,'pix','2026','pendente',NULL,NULL,'nenhuma');
  INSERT INTO avulsos VALUES('livro','pendencia','teste','mercadopago','123','UTC',NULL,NULL,'2026',0);
  INSERT INTO apoios VALUES('livro','pendencia','{"versao":1}');`);
     expect(() => db.exec("UPDATE apoios SET aceite='{}'")).toThrow(
       /aceite-definitivo/,
     );
+    db.exec("INSERT INTO documentos VALUES('livro','a','reserva','sintetico')");
+    expect(() =>
+      db.exec("INSERT INTO documentos VALUES('livro','a','outra','outro')"),
+    ).toThrow();
     await backup(db, arquivo);
     db.exec("UPDATE avulsos SET falhas=6");
     const copia = new DatabaseSync(arquivo, { readOnly: true });
@@ -55,6 +60,13 @@ it("restaura aceite e fila, protege histórico e mantém consulta indexada após
           )
           .get(),
       ).toMatchObject({ aceite: '{"versao":1}', falhas: 0 });
+      expect(
+        copia
+          .prepare(
+            "SELECT valor FROM revisoes_vinculo WHERE produto='livro' AND titular='a'",
+          )
+          .get()?.valor,
+      ).toBe(1);
       const plano = copia
         .prepare(
           "EXPLAIN QUERY PLAN SELECT id FROM contratos WHERE produto=? AND titular=? AND plano IS NULL ORDER BY criado DESC,id LIMIT 20",

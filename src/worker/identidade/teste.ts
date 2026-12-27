@@ -7,6 +7,7 @@ import {
   type Ambiente,
   type Servico,
 } from "../ambiente";
+import { reservarDocumento } from "./documento";
 import { autenticar, verificarToken, type Perfil } from "./sessao";
 import { identificador, lerCorpo, uuid } from "../../sdk/validacao";
 
@@ -236,10 +237,14 @@ export async function sessaoTeste(
       const p = politica(JSON.parse(json), "teste");
       exige(p.origens.includes(u.origin), 403);
       const sessao = await autenticar(e, p, id, "Bearer " + dados.token, area);
+      if (area === "portal") await reservarDocumento(e, p, id, sessao);
       expira = Math.min(expira, sessao.expira);
       produtos.push({
         id,
         nome,
+        ...(p.consultaHibrida && area === "portal"
+          ? { hibrida: true, publicacao: e.HIBRIDA?.[id]?.publicacao }
+          : {}),
         origensCheckout: area === "portal" ? [p.checkout] : [],
       });
     }

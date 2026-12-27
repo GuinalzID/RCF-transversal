@@ -3,7 +3,7 @@ import { digest, exige, iso } from "../ambiente";
 import type { Privado } from "./consultas";
 
 /** Forma canônica independente de ordenação, incluindo campos aninhados de oferta. */
-function normalizar(valor: unknown): string {
+export function normalizar(valor: unknown): string {
   if (Array.isArray(valor)) return "[" + valor.map(normalizar).join(",") + "]";
   if (valor !== null && typeof valor === "object")
     return (

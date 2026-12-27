@@ -3,7 +3,13 @@
 export const integrado = import.meta.env.VITE_INTEGRADO === "sim";
 export interface SessaoWeb {
   token: string;
-  produtos: { id: string; nome: string; origensCheckout: string[] }[];
+  produtos: {
+    id: string;
+    nome: string;
+    hibrida?: boolean;
+    publicacao?: import("../sdk/publico").Referencia;
+    origensCheckout: string[];
+  }[];
   ambiente: string;
   expira: number;
 }

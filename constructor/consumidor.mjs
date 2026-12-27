@@ -35,6 +35,10 @@ for (const mode of ["NodeNext", "Bundler"]) {
   const test = `import {criarCliente} from '@jcempro/assinaturas'
  import {validar} from '@jcempro/assinaturas/validacao'
  import '@jcempro/assinaturas/tipos'
+ import {criarRevalidador} from '@jcempro/assinaturas/hibrida'
+ import {leitorPublico} from '@jcempro/assinaturas/publico'
+ import {gerarHashHibrido} from '@jcempro/assinaturas/documento'
+ if(![criarRevalidador,leitorPublico,gerarHashHibrido].every(f=>typeof f==="function"))throw Error()
  const c=criarCliente({produto:'teste',baseUrl:'https://gestor.example',obterToken:async()=>null})
  if(validar('Direitos',{}))throw Error()
  c.encerrar()

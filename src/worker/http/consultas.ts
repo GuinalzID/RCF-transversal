@@ -38,22 +38,28 @@ export function ofertaAtiva(o: Oferta, p: Politica, t: number) {
   };
 }
 /** Snapshot consistente da revisão e das origens. */
-export async function direitos({
-  e,
-  p,
-  produto,
-  s,
-  agora,
-  requisicao,
-}: Privado) {
-  const [rev, origens] = await e.DB.batch<Record<string, unknown>>([
+export function lerDireitos({ e, produto, s }: Privado) {
+  return [
     e.DB.prepare(
       "SELECT valor FROM revisoes WHERE produto=? AND titular=?",
     ).bind(produto, s.titular),
     e.DB.prepare(
       "SELECT produto,titular,recurso,referencia,tipo,plano,inicio,fim,revogado FROM direitos WHERE produto=? AND titular=? ORDER BY recurso,referencia LIMIT 501",
     ).bind(produto, s.titular),
-  ]);
+  ];
+}
+export async function direitos(c: Privado) {
+  const [rev, origens] = await c.e.DB.batch<Record<string, unknown>>(
+    lerDireitos(c),
+  );
+  return projetarDireitos(c, rev, origens);
+}
+type Linhas = { results: Record<string, unknown>[] };
+export function projetarDireitos(
+  { produto, s, p, agora, requisicao }: Privado,
+  rev: Linhas,
+  origens: Linhas,
+) {
   exige(origens.results.length <= 500, 503, "limite");
   const linhas = origens.results as unknown as (Concessao & {
     plano: string;
@@ -122,9 +128,7 @@ export async function listar(
           .all<{ id: string; dados: string }>()
       ).results
     : (
-        await e.DB.prepare(
-          "SELECT id,plano,oferta,versao AS versaoOferta,inicio,fim,estado AS situacao,renovacao,criado FROM contratos WHERE produto=? AND titular=? AND plano IS NOT NULL AND id>? ORDER BY id LIMIT ?",
-        )
+        await e.DB.prepare(sqlContratos)
           .bind(produto, s!.titular, ultima, limite + 1)
           .all<{
             id: string;
@@ -143,14 +147,24 @@ export async function listar(
   }
   const registros = linhas.map((r) => {
     if ("dados" in r) return ofertaAtiva(JSON.parse(r.dados), p, agora);
-    const { criado, ...item } = r;
-    return {
-      ...item,
-      inicio: r.inicio ?? criado,
-      acoes: r.situacao === "ativo" ? ["cancelar"] : [],
-    };
+    return contratoPublico(r);
   });
   return planos
     ? { ofertas: registros, proximoCursor }
     : { itens: registros, proximoCursor };
+}
+
+export const sqlContratos =
+  "SELECT id,plano,oferta,versao AS versaoOferta,inicio,fim,estado AS situacao,renovacao,criado FROM contratos WHERE produto=? AND titular=? AND plano IS NOT NULL AND id>? ORDER BY id LIMIT ?";
+export function contratoPublico(r: {
+  criado: string;
+  inicio: string;
+  situacao: string;
+}) {
+  const { criado, ...item } = r;
+  return {
+    ...item,
+    inicio: r.inicio ?? criado,
+    acoes: r.situacao === "ativo" ? ["cancelar"] : [],
+  };
 }

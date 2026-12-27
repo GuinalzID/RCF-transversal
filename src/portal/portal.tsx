@@ -10,7 +10,7 @@ import {
 } from "../ui/componentes";
 import { privado, type SessaoWeb } from "../ui/sessao";
 import { criarCliente, type Oferta, type Modelos } from "../sdk";
-const exemplos = [
+const exemplos: SessaoWeb["produtos"] = [
   { id: "atelie", nome: "Ateliê", origensCheckout: [] },
   { id: "caderno", nome: "Caderno", origensCheckout: [] },
 ];
@@ -76,6 +76,19 @@ export function Portal({ sessao: s }: { sessao?: SessaoWeb }) {
     [produto, s],
   );
   useEffect(() => () => cliente?.encerrar(), [cliente]);
+  const catalogo = useMemo(() => {
+    const ref = produto.publicacao;
+    if (
+      !produto.hibrida ||
+      !ref ||
+      ref.produto !== produto.id ||
+      ref.ambiente !== s?.ambiente
+    )
+      return;
+    return import("../sdk/publico")
+      .then((m) => m.leitorPublico(ref))
+      .catch(() => undefined);
+  }, [produto, s]);
   usarPagina(pagina);
   function navegar(p: string) {
     falha("");
@@ -98,6 +111,46 @@ export function Portal({ sessao: s }: { sessao?: SessaoWeb }) {
     direitos(undefined);
     contratos([]);
     ofertas([]);
+    if (produto.hibrida) {
+      const planos = async () => {
+        const ler = await catalogo;
+        if (ler)
+          try {
+            return (await ler()).ofertas;
+          } catch {
+            /* Consulta online autorizada. */
+          }
+        const lista = await cliente.listarPlanos({ limite: 100 });
+        return lista.tipo === "sucesso" ? lista.dados.ofertas : undefined;
+      };
+      const [r, lista] = await Promise.all([
+        cliente.consultarResumo(),
+        planos(),
+      ]);
+      if (r.tipo !== "sucesso")
+        throw Error("Direito não confirmado. Consulte novamente.");
+      const d = r.dados;
+      const pagina =
+        d.contratos ??
+        (await cliente
+          .listarAssinaturas({ limite: 20 })
+          .then((x) => (x.tipo === "sucesso" ? x.dados : undefined)));
+      if (!pagina) throw Error("Não foi possível consultar os contratos.");
+      const itens = [...pagina.itens];
+      let cursor = pagina.proximoCursor;
+      while (cursor && itens.length < 100) {
+        const mais = await cliente.listarAssinaturas({ limite: 20, cursor });
+        if (mais.tipo !== "sucesso")
+          throw Error("Atualize a lista de contratos.");
+        itens.push(...mais.dados.itens);
+        cursor = mais.dados.proximoCursor;
+      }
+      direitos(d.direitos);
+      contratos(itens);
+      if (!lista) throw Error("Catálogo indisponível.");
+      ofertas(lista.filter((o) => o.elegivel));
+      return;
+    }
     const [d, a, p] = await Promise.all([
       cliente.consultarDireitos(),
       cliente.listarAssinaturas({ limite: 100 }),

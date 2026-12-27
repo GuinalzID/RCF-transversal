@@ -192,6 +192,23 @@ export function criarCliente(config: Configuracao) {
             return erro("desatualizado");
           anterior = { revisao: x.revisao, verificadoEm: x.verificadoEm };
         }
+        if (
+          (regra.saida === "Resumo" && validar("Resumo", x)) ||
+          (regra.saida === "Comprovante" && validar("Comprovante", x))
+        ) {
+          const d = x.direitos;
+          if (
+            d.requisicao !== requisicao ||
+            d.produto !== produto ||
+            !conferirDireitos(d, Date.now(), anterior) ||
+            ("contratos" in x &&
+              x.contratos &&
+              (x.contratos.produto !== produto ||
+                x.contratos.requisicao !== requisicao))
+          )
+            return erro("desatualizado");
+          anterior = { revisao: d.revisao, verificadoEm: d.verificadoEm };
+        }
         if (regra.saida === "Checkout" && validar("Checkout", x)) {
           const u = new URL(x.checkout);
           if (
@@ -231,6 +248,8 @@ export function criarCliente(config: Configuracao) {
   }
   return {
     listarPlanos: (o: Pagina = {}) => chamar("listarPlanos", o),
+    consultarResumo: (o: Opcoes = {}) => chamar("consultarResumo", o),
+    consultarComprovante: (o: Opcoes = {}) => chamar("consultarComprovante", o),
     consultarDireitos: (o: Opcoes = {}) => chamar("consultarDireitos", o),
     listarAssinaturas: (o: Pagina = {}) => chamar("listarAssinaturas", o),
     consultarApoios: (o: Opcoes = {}) => chamar("consultarApoios", o),

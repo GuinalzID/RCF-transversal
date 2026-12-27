@@ -36,7 +36,7 @@ if (
 )
   throw Error("destino_invalido");
 fs.mkdirSync(sdk, { recursive: true });
-const entries = ["index", "tipos", "validacao"];
+const entries = ["index", "tipos", "validacao", "documento", "publico", "hibrida"];
 await build({
   entryPoints: entries.map((k) => "src/sdk/" + k + ".ts"),
   bundle: true,

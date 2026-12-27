@@ -151,6 +151,7 @@
     "agent:editorial": "node .ia.rules/core/runtime/scripts/editorial-authoring.js",
     "agent:spoken": "node .ia.rules/core/runtime/scripts/spoken-normalization.js",
     "generate": "node constructor/gerar.mjs",
+    "test:publico": "node constructor/publico.mjs",
     "test:lib": "node constructor/consumidor.mjs",
     "test:web": "playwright test"
   },

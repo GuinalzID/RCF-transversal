@@ -24,6 +24,10 @@ export type Sessao = {
   forte: boolean;
   expira: number;
   emissor: string;
+  sujeito?: string;
+  projeto?: string;
+  referencia?: string;
+  verificado?: number;
 };
 /** Validação independente usada pela API e pela fronteira privada antes de consultar revogação. */
 export async function verificarToken(token: string, projeto: string) {
@@ -134,6 +138,16 @@ export async function autenticar(
   exige(expira > Date.now(), 401, "credencial");
   return {
     ...vinculo,
+    ...(p.consultaHibrida
+      ? {
+          sujeito,
+          projeto,
+          verificado: v.verificado,
+          referencia: await digest(
+            JSON.stringify(["sessao", e.AMBIENTE, produto, perfil, token]),
+          ),
+        }
+      : {}),
     emissor,
     perfil,
     forte: v.forte === true,

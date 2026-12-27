@@ -13,7 +13,7 @@
 
 ## Reproduzir localmente
 
-O [ensaio do Mercado Pago](mercadopago.md) aplica as migrações 0001 a 0005 em D1 local efêmero e usa o adaptador privado com respostas externas fictícias. A amostra online continua independente.
+O [ensaio do Mercado Pago](mercadopago.md) aplica as migrações 0001 a 0006 em D1 local efêmero e usa o adaptador privado com respostas externas fictícias. A amostra online continua independente. Para o [ensaio híbrido](../integracao/consulta-hibrida.md), o serviço privado injeta `HIBRIDA` por produto. O perfil `teste-v1` usa somente documentos fictícios com onze dígitos, zeros iniciais e dígitos verificadores. Deriva 256 bits por PBKDF2 com SHA-256 e 100 mil iterações. O parâmetro de separação é a codificação UTF-8 de `JSON.stringify(["cpf-teste-v1","teste",produto])`. A saída é o prefixo `teste-v1-` seguido dos bytes em hexadecimal minúsculo. A fonte privada confirma a associação. O navegador não fornece a prova. Não ativar com CPF real. A aprovação da fonte, privacidade, retenção e orçamento de processamento segue pendente.
 
 Use Node.js 24 e npm em uma cópia limpa. Revise o lock antes de instalar. O primeiro comando baixa dependências sem executar seus scripts de instalação. A geração explícita é necessária. Os binários de navegador são um download separado.
 

@@ -4,6 +4,10 @@
 
 A [auditoria](auditoria.md) registra a base. A especificação e os mockups pertencem à FT-001. As etapas abaixo detalham a FT-002. Cada avanço pressupõe autorização para a fase e evidência do antecessor indicado. A aprovação do desenho não autoriza cobrança ou contratação.
 
+## Consolidação de teste de 27/12/2026
+
+FT-008 e FT-010 aceitas. A FT-011 concentra a consulta híbrida dos incrementos 2 a 6. A FT-002 mantém os adaptadores, a homologação dos terceiros e a distribuição. Usar as mesmas migrações, sessão, cálculo de direitos, conciliação e jornadas de portal. Uma rodada de regressão e de empacotamento cobre as duas frentes. Conferir a [operação local](../docs/operacao/ambientes.md) e o [guia híbrido](../docs/integracao/consulta-hibrida.md). Sem implantação externa.
+
 ## Sequência e saídas
 
 | Ordem | Depende de | Incremento verificável | Critério de saída |

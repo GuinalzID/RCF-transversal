@@ -1,4 +1,5 @@
 /* assinaturas-api · https://github.com/jcempro/assinaturas-api · RCF.md · FT-002 · licença pendente */
+import { configurar } from "../configurar";
 import { type Privado, ofertaAtiva } from "./consultas";
 import { chamar, exige, iso, digest } from "../ambiente";
 import { validar, uuid } from "../../sdk/validacao";
@@ -15,6 +16,7 @@ export async function operar(c: Privado, acao: string, url: URL, v: unknown) {
   const { e, s, produto, p, agora } = c,
     db = e.DB;
   exige(s.perfil === "admin", 403, "escopo");
+  if (acao === "configuracao") return configurar(c, v);
   if (acao === "painel") {
     const antes = Number(
       url.searchParams.get("antes") ?? Number.MAX_SAFE_INTEGER,
@@ -46,6 +48,11 @@ export async function operar(c: Privado, acao: string, url: URL, v: unknown) {
       produto,
       ambiente: e.AMBIENTE,
       papel: s.papel,
+      ...(e.AMBIENTE === "teste" &&
+      s.papel === "admin" &&
+      e.HIBRIDA?.[produto]?.origemAutorizada
+        ? { revisaoConfiguravel: c.revisao }
+        : {}),
       ofertas: ofertas.results,
       auditoria: auditoria.results.slice(0, 20),
       antes: auditoria.results.length > 20 ? auditoria.results[19].id : null,

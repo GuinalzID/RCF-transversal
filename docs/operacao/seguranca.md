@@ -52,6 +52,7 @@ O serviço de câmbio do Banco Central é público e dispensa chave. A configura
 
 | Nome ou dado | Local e escopo | Limite |
 |---|---|---|
+| `HIBRIDA` | Adaptadores privados de teste por produto | Autoriza a origem do arquivo, confirma documento sintético, mede o atraso e fornece o assinador. Distribuir a raiz pública por canal independente. Manter chaves privadas só em memória no ensaio. Nunca registrar identificadores, CPF, sessão ou comprovante. |
 | `DB` e `LIMITE` | Vínculos do Worker com D1 e limitador | Não são senhas de banco. Não expor SQL ao navegador. No serviço completo a chave de limite deriva de produto, rota e IP, depois de produto, titular e rota. Na amostra a chave é fixa |
 | `AMBIENTE`, `ORIGENS` e `database_id` | Configuração de implantação. Identificadores concretos ficam no arquivo local ignorado | No serviço completo a origem informada precisa constar das duas listas, do ambiente e do produto. Restrições de navegador não autenticam chamadas diretas |
 | `IDENTIDADE`, `PAGAMENTOS` e `PROVAS` | Referências a serviços privados no Worker completo | Ausentes na amostra online. Usar [Secrets do Worker](https://developers.cloudflare.com/workers/configuration/secrets/) no adaptador responsável por ambiente. Nunca em `vars`, D1 ou repositório |

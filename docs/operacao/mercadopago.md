@@ -28,7 +28,7 @@ Por exemplo, a pessoa aceita R$ 11 por um mês. Fechar a página ou voltar ao ap
 | Worker privado | `wrangler.pagamentos.jsonc`, `AMBIENTE=teste`, sem rota pública, D1 ou identidade | Recebe do gestor a oferta sem referência cambial, produto, intenção e meio. Envia ao provedor título, ID do produto, preço, restrições e referência opaca |
 | Segredos do Worker privado | `MP_ACCESS_TOKEN_TESTE` para chamar a API e `MP_WEBHOOK_SECRET_TESTE` para autenticar notificações | Definir em [Cloudflare Secrets](https://developers.cloudflare.com/workers/configuration/secrets/) no serviço de teste. Nunca em Git, SDK, chat, variáveis públicas ou D1 |
 | Recebedor | `MP_VENDEDOR_TESTE` como identificador numérico em texto no serviço privado | Conferir com `conta` na política. É identificador operacional, sem poder de autenticar. Não usar CPF |
-| D1 integrado | Aplicar 0001 a 0005 em ordem antes do Worker | `avulsos` fixa conta, contrato, fuso, cobrança, aprovação e próxima verificação. `avisos_avulsos` registra tentativas sem crédito. `rodadas` separa a última tentativa do cursor confirmado. Sem cartão ou corpo da notificação |
+| D1 integrado | Aplicar 0001 a 0006 em ordem antes do Worker | `avulsos` fixa conta, contrato, fuso, cobrança, aprovação e próxima verificação. `avisos_avulsos` registra tentativas sem crédito. `rodadas` separa a última tentativa do cursor confirmado. Sem cartão ou corpo da notificação |
 
 A política de teste usa `provedor=mercadopago`, `pais=BR`, `canal=web`, `moeda=BRL`, `checkout` igual à origem acima e fuso do produto. A oferta exige `casas=2`, período `mensal` ou `anual`, `renovacao=manual` e meios `pix` ou `cartao`. Confirmar custo, vigência e limite de cada tarifa antes de liberar a combinação. O campo `homologado` controla a admissão pela política. Só usar dados sintéticos em ambiente isolado para ensaio. A marcação por si só não prova aprovação do fornecedor.
 
@@ -36,7 +36,7 @@ A política de teste usa `provedor=mercadopago`, `pais=BR`, `canal=web`, `moeda=
 
 ### Apoio de valor livre no ensaio local
 
-A migração `0005-apoios.sql` preserva as ofertas existentes. A reserva em `contratos` fica sem plano, sem oferta compartilhada e sem renovação. A tabela `apoios` conserva o aceite imutável. A fila de `avulsos` continua verificando o pagamento mesmo após a retirada da política. Para recuar, suspender novos apoios e manter as cinco migrações e um leitor compatível até encerrar a conciliação.
+A migração `0005-apoios.sql` preserva as ofertas existentes. A reserva em `contratos` fica sem plano, sem oferta compartilhada e sem renovação. A tabela `apoios` conserva o aceite imutável. A fila de `avulsos` continua verificando o pagamento mesmo após a retirada da política. Para recuar, suspender novos apoios e manter as migrações já aplicadas e um leitor compatível até encerrar a conciliação.
 
 O exemplo executável está em `testes/worker.test.ts`, no cenário “apoio”. No produto fictício, o campo opcional `apoio` de `produtos.configuracao` indica o produto, ambiente de teste, canal web, publicação e autorizações jurídica, fiscal, do provedor e da loja. Esses indicadores simulados não credenciam uma operação real. O perfil Livra.me e as indicações ficam fora deste fluxo.
 

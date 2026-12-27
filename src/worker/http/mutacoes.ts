@@ -5,6 +5,7 @@ import { chamar, exige, iso, digest } from "../ambiente";
 import { uuid, validar } from "../../sdk/validacao";
 import { conversaoValida } from "../ptax";
 import { reservarApoio, validarApoio } from "../pagamentos/apoios";
+import { reservarDocumento } from "../identidade/documento";
 import { destinoMP } from "../pagamentos/perfil";
 
 /** Persiste intenção antes de qualquer chamada externa e conserva resposta sem credenciais. */
@@ -22,6 +23,7 @@ export async function alterar(
     exige(e.AMBIENTE === "teste" && avulso && s.forte, 403, "apoio-inativo");
   if (financeira || rota.startsWith("assinaturas/"))
     exige(s.perfil === "portal", 403, "portal");
+  if (financeira) await reservarDocumento(e, p, produto, s);
   const db = e.DB,
     titular = s.titular,
     data = iso(agora);
@@ -178,7 +180,7 @@ export async function alterar(
           );
         const inserir = db
           .prepare(
-            `INSERT OR IGNORE INTO contratos SELECT ?,?,?,?,?,?,?,?,'pendente',NULL,NULL,? WHERE EXISTS(SELECT 1 FROM ofertas WHERE produto=? AND plano=? AND oferta=? AND versao=? AND inicio<=? AND (retirada IS NULL OR retirada>?))`,
+            `INSERT OR IGNORE INTO contratos SELECT ?,?,?,?,?,?,?,?,'pendente',NULL,NULL,? WHERE EXISTS(SELECT 1 FROM ofertas WHERE produto=? AND plano=? AND oferta=? AND versao=? AND inicio<=? AND (retirada IS NULL OR retirada>?)) AND EXISTS(SELECT 1 FROM produtos WHERE produto=? AND ativo=1 AND revisao=?)`,
           )
           .bind(
             produto,
@@ -196,6 +198,8 @@ export async function alterar(
             oferta.versaoOferta,
             data,
             data,
+            produto,
+            ctx.revisao,
           );
         // Só uma nova intenção após o fim libera a chave única de compra.
         // A associação e o contrato são gravados juntos, mesmo se a rede cair.

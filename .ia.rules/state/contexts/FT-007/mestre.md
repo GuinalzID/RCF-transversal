@@ -33,3 +33,7 @@ Base aprovada 5d19473, RCF.md 34.713 bytes e 91 entradas validadas. Sem recusa i
 1. [FT-007](../../fronts/FT-007.ia). Definir regra seletiva na raiz do RCF, sem dispersar a mesma política por aplicativo. Cobrir gratuito, escolha livre com ou sem benefícios, intervalos, elegibilidade, privacidade, erro e efeito efetivo. Validar links, pendências e causalidade antes de autorizar a próxima fase.
 2. FT-002, etapas 2–3 já autorizadas por FT-003 e pelo pedido corrente. Corrigir independentemente falhas em E1–E3 e MP3, inclusive ausência confundida com recusa, divergência de escopo, falha parcial, aprovação tardia, repetição, revisão e revogação. Validar contra dados sintéticos, regressão e build.
 3. [FT-008](../../fronts/FT-008.ia) após validação normativa e autorização posterior. Integrar por política optativa, com testes de fronteira, contrato, escolha, concessão única, reversão seletiva e experiência acessível. Validar custo e falhas. Não presumir tarifas, catálogo real, infraestrutura ou permissão de produção. Origem não financeira sem verificador permanece inativa.
+
+## Consolidação de 27/12/2026
+
+FT-008 aceita pelo titular. Ver [adendo 01](../../requests/FT-010/adendo-01.md) do titular via chat, SHA-256 63d81bd8d019a0082c3be57f47e89b4a870df6e2ba45bc4ee64b83a13f9ab439.

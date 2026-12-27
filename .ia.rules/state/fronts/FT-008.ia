@@ -1,4 +1,4 @@
-FT-008|tipo=implementacao_codigo|criado_em=2026-12-27T13:45:29-03:00|status=pendente de validação|nome=Contribuições de valor livre|objetivo=Apoio com ou sem benefícios implementado em teste local. Aguarda validação da prévia pelo titular.|depende=FT-007|detalhe=.ia.rules/state/contexts/FT-007/mestre.md
+FT-008|tipo=implementacao_codigo|criado_em=2026-12-27T13:45:29-03:00|status=concluído|nome=Contribuições de valor livre|objetivo=Aceite pelo titular no adendo 01 da FT-010.|depende=FT-007|detalhe=.ia.rules/state/contexts/FT-007/mestre.md
 1/3 Contratos e validação das escolhas | concluído
 2/3 Pagamento, rastreabilidade e acesso | concluído
 3/3 Portal, testes e documentação | concluído

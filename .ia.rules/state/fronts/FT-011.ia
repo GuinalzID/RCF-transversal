@@ -1,5 +1,5 @@
-FT-011|tipo=implementacao_codigo|criado_em=2026-12-27T17:30:05-03:00|status=pendente|nome=Consulta híbrida, vínculo e comprovantes|objetivo=Implementar após validação da FT-010 e autorização expressa.|depende=FT-010|detalhe=.ia.rules/state/contexts/FT-010/mestre.md
-1/4 Versionar configuração, vínculo de identidade e contratos | pendente
+FT-011|tipo=implementacao_codigo|criado_em=2026-12-27T17:30:05-03:00|status=em andamento|nome=Consulta híbrida, vínculo e comprovantes|objetivo=Implementar e validar a consulta híbrida em teste com a infraestrutura da FT-002.|depende=FT-010|detalhe=.ia.rules/state/contexts/FT-010/mestre.md
+1/4 Versionar configuração, vínculo de identidade e contratos | em andamento
 2/4 Publicar catálogo e consolidar o resumo privado do portal | pendente
 3/4 Integrar concessões, assinatura e revalidação no SDK e no servidor | pendente
 4/4 Verificar segurança, compatibilidade, custo e distribuição | pendente

@@ -51,3 +51,7 @@ Windows, Node 24, npm run check e npm test, saída 0. 76 testes em 10 arquivos e
 1. Obter alvos efetivos de Firebase para aplicativo, portal e administração. A referência de Livra.me consultada documenta configuração pendente. Integrar servidor de sessão e serviço privado de identidade, testar posse, revogação e acessos indevidos sem reutilizar credenciais. Validar separadamente o provedor financeiro, a conta de teste, tarifas e o calendário autorizado de publicação da PTAX. O BCB fornece cotação, não processa cobranças.
 2. Homologar verificadores, filas, ciclo completo de pagamentos, vínculos e atendimento. Conferir todos os itens ainda pendentes do RCF. Validar custos, concorrência, retenção, restauração, acessibilidade manual e versões anteriores dos navegadores. O site e a administração são prévias locais.
 3. Confirmar licença, titularidade, nome, acesso e registro antes de publicar o SDK. Validar release, publicação, destino e reversão separadamente. A FT continua aberta. Não inferir autorização de produção.
+
+## Consolidação de 27/12/2026
+
+FT-002 mantém integrações e distribuição. Ensaios locais comuns sob FT-011. Ver [adendo 01](../../requests/FT-010/adendo-01.md) do titular via chat, SHA-256 63d81bd8d019a0082c3be57f47e89b4a870df6e2ba45bc4ee64b83a13f9ab439.

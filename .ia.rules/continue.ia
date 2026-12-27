@@ -3,15 +3,8 @@ FT-002|tipo=implementacao_codigo|criado_em=2026-12-20T15:21:35-03:00|status=em a
 1/3 Contratos executáveis e SDK | concluído
 2/3 Worker, site e portais | em andamento
 3/3 Homologação e entrega | em andamento
-FT-008|tipo=implementacao_codigo|criado_em=2026-12-27T13:45:29-03:00|status=pendente de validação|nome=Contribuições de valor livre|objetivo=Apoio com ou sem benefícios implementado em teste local. Aguarda validação da prévia pelo titular.|depende=FT-007|detalhe=.ia.rules/state/contexts/FT-007/mestre.md
-1/3 Contratos e validação das escolhas | concluído
-2/3 Pagamento, rastreabilidade e acesso | concluído
-3/3 Portal, testes e documentação | concluído
-FT-010|tipo=implementacao_normativa|criado_em=2026-12-27T17:30:04-03:00|status=pendente de validação|nome=Arquitetura híbrida e revalidação por produto|objetivo=RCF §13 e guia validados localmente. Aguardar validação e autorização da FT-011.|depende=FT-009|detalhe=.ia.rules/state/contexts/FT-010/mestre.md
-1/2 Definir contratos, compatibilidade e critérios de aceite | concluído
-2/2 Documentar os fluxos e validar rastreabilidade e exemplos | concluído
-FT-011|tipo=implementacao_codigo|criado_em=2026-12-27T17:30:05-03:00|status=pendente|nome=Consulta híbrida, vínculo e comprovantes|objetivo=Implementar após validação da FT-010 e autorização expressa.|depende=FT-010|detalhe=.ia.rules/state/contexts/FT-010/mestre.md
-1/4 Versionar configuração, vínculo de identidade e contratos | pendente
+FT-011|tipo=implementacao_codigo|criado_em=2026-12-27T17:30:05-03:00|status=em andamento|nome=Consulta híbrida, vínculo e comprovantes|objetivo=Implementar e validar a consulta híbrida em teste com a infraestrutura da FT-002.|depende=FT-010|detalhe=.ia.rules/state/contexts/FT-010/mestre.md
+1/4 Versionar configuração, vínculo de identidade e contratos | em andamento
 2/4 Publicar catálogo e consolidar o resumo privado do portal | pendente
 3/4 Integrar concessões, assinatura e revalidação no SDK e no servidor | pendente
 4/4 Verificar segurança, compatibilidade, custo e distribuição | pendente

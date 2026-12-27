@@ -15,6 +15,7 @@ Os exemplos usam dados inventados e não realizam transações. Só a leitura de
 | Como testar sem afetar clientes | [Ambientes e verificação](operacao/ambientes.md) |
 | Como um preço em dólares vira uma cobrança em reais | [Preço, cotação e aceite](operacao/cambio.md) |
 | Como um aplicativo pede uma decisão | [Integração HTTP e SDK](integracao/consumo.md) |
+| Como separar catálogo público e acesso individual | [Consulta híbrida, configuração e prazos](integracao/consulta-hibrida.md) · especificação para a próxima implementação |
 | Como evitar crédito duplicado e recuperar pendências | [Operação e conciliação](operacao/conciliacao.md) |
 | Quais campos e respostas cada chamada admite | [OpenAPI v1](../contratos/http/v1/openapi.json) e [regras de leitura](../_RCF/consumo.md) |
 

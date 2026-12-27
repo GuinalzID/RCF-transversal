@@ -1,6 +1,14 @@
 <!-- Gestor de assinaturas | https://github.com/jcempro/assinaturas-api | RCF.md | licença não definida -->
 # FT-010 e FT-011 · Arquitetura híbrida
 
+## Especificação e guia
+
+[RCF §13](../../../../RCF.md) reúne HIB1–4. [Consulta híbrida](../../../../_RCF/consulta-hibrida.md) detalha POL1–4, VIN1–4, PUB1–3, APIH1–3 e TAH1. O [guia](../../../../docs/integracao/consulta-hibrida.md) separa introdução, configuração, distribuição e testes. Preservar as regras de 1.1, distinguir a capacidade obrigatória da extensão sem efeito decisório e manter a janela de 1 a 300 s já validada pelo Worker. Adotar ES256, manifesto com raiz independente, modos online e temporário e duas leituras aditivas. O perfil exato de cálculo do ID e a fonte de identidade dependem de homologação técnica. Não presumir que o custo da cascata cabe no Worker. Sem ativação por esta frente.
+
+O caminho comum cresce 2.156 bytes, de 38.521 para 40.677, cerca de 539 tokens adicionais por aproximação de quatro bytes por token. A leitura técnica específica acrescenta uma consulta de 10.839 bytes e o guia humano separado 19.239 bytes. Manter os detalhes e exemplos fora do RCF raiz reduz a leitura de quem precisa apenas das regras gerais. Sem benchmark de latência ou cobrança. O validador apontou ausência do guia durante a redação e passou após sua inclusão. Rastreio oficial 116/116, 97 entradas originais idênticas e 19 novas pendências FT-011. Exemplos conferidos em JSON, inclusive 320 s recusados, limite exato de 300 s e 76 s residuais. Integrações paralelas de FT-002 e FT-008 não alteraram o contrato aqui mapeado.
+
+## Origem e plano
+
 Pedido do titular via chat de 27/12/2026, prioridade corrente. [Fonte](../../requests/FT-010/request.md) SHA-256 `8addab7090c27f75917448af66b3718c1ccbb07bf4502b3fe1c4e3ba12843bec`. Aprova a [FT-009](../FT-009/viabilidade.md) e preserva [o par de IDs](../FT-009/mestre.md). Triagem sem recusas indexadas. IDs locais posteriores à FT-009, sem relação com a menção histórica de origem no cabeçalho do RCF.
 
 Base c7fc528, RCF.md com 38.521 bytes, mapa validado em 97/97. Leitores do RCF, integradores iniciantes, operador, SDK, Worker, consumidores e portal. Preservar I1–I4, C4–C5, D1–D3, A1–A4, E1–E3, F1–F4, L4, APO1–6, HTTP1–8, AR3–5 e AR9. Respeitar alterações simultâneas da FT-008. Preferir regras comuns na raiz, contrato especializado em módulo e tutorial separado. Evitar dispersar exemplos no caminho normativo ou alterar esquemas imutáveis.

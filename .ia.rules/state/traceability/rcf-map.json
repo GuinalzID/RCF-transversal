@@ -276,6 +276,239 @@
     },
     {
       "artifacts": [
+        "contratos/arquivos",
+        "src/sdk",
+        "src/worker/ambiente.ts",
+        "src/worker/arquivos.ts"
+      ],
+      "commit": "",
+      "ft": "FT-011",
+      "id": "1ea52b958a1a5cd11c18301f",
+      "line": 8,
+      "rcf": "_RCF/consulta-hibrida.md",
+      "sentenceSha256": "27b67f6c0b16a7e5d59687cdffc01baebe31d7dcb8cd66ce32e0b0d4575b818f",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "contratos/arquivos",
+        "src/sdk",
+        "src/worker/ambiente.ts",
+        "src/worker/arquivos.ts"
+      ],
+      "commit": "",
+      "ft": "FT-011",
+      "id": "54db551f0b5a41b08772fc2d",
+      "line": 10,
+      "rcf": "_RCF/consulta-hibrida.md",
+      "sentenceSha256": "8a44210d30bd9576921d1383e40bed105a062fb230070817045603b32454fa84",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "contratos/arquivos",
+        "src/sdk",
+        "src/worker/ambiente.ts",
+        "src/worker/arquivos.ts"
+      ],
+      "commit": "",
+      "ft": "FT-011",
+      "id": "d799a6a26e8be9a94f145841",
+      "line": 12,
+      "rcf": "_RCF/consulta-hibrida.md",
+      "sentenceSha256": "00efa775c5bb299a7b31857115d16d878a2b14abbd7e42b62bfe004c39ffb334",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "contratos/arquivos",
+        "src/sdk",
+        "src/worker/ambiente.ts",
+        "src/worker/arquivos.ts"
+      ],
+      "commit": "",
+      "ft": "FT-011",
+      "id": "4a7b0b127e0102b02fc9c694",
+      "line": 14,
+      "rcf": "_RCF/consulta-hibrida.md",
+      "sentenceSha256": "207f3ecde901b9dc87f47ecde4cc3a6403d16c9ba99f74ce480d51f0255b1c57",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "migracoes/d1",
+        "src/sdk",
+        "src/worker/identidade"
+      ],
+      "commit": "",
+      "ft": "FT-011",
+      "id": "e9251b787f682a6430728137",
+      "line": 18,
+      "rcf": "_RCF/consulta-hibrida.md",
+      "sentenceSha256": "8ca6071aee8cb5ff84513f571a2b798b5b29d530d96d6d9c6d7f74b065f2c580",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "migracoes/d1",
+        "src/sdk",
+        "src/worker/identidade"
+      ],
+      "commit": "",
+      "ft": "FT-011",
+      "id": "ee999d83b83526184be3afbd",
+      "line": 20,
+      "rcf": "_RCF/consulta-hibrida.md",
+      "sentenceSha256": "be81bbb8f4df7899f2f05da95234fb9f028cd0afbdc137989526d350cac4fc3c",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "migracoes/d1",
+        "src/sdk",
+        "src/worker/identidade"
+      ],
+      "commit": "",
+      "ft": "FT-011",
+      "id": "ae0b8e929b90f28a3d7ade48",
+      "line": 22,
+      "rcf": "_RCF/consulta-hibrida.md",
+      "sentenceSha256": "fe1d0fd2254c51dcf66f6aa0e42b85e0c7d876b7633b655be22b4f7c05218973",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "migracoes/d1",
+        "src/sdk",
+        "src/worker/identidade"
+      ],
+      "commit": "",
+      "ft": "FT-011",
+      "id": "30a23966866a6763e8d943f9",
+      "line": 24,
+      "rcf": "_RCF/consulta-hibrida.md",
+      "sentenceSha256": "db9e00335442617972a31b7b95ef801dbb4eb703c742490d068d9b546af07e3c",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "constructor",
+        "contratos/arquivos",
+        "src/sdk",
+        "wrangler.jsonc"
+      ],
+      "commit": "",
+      "ft": "FT-011",
+      "id": "4d8ab9edb3baf512d85c819d",
+      "line": 28,
+      "rcf": "_RCF/consulta-hibrida.md",
+      "sentenceSha256": "823bd79a1ef64f912e916787e2b7148ba263471bb8c41f39f38d27173fecee29",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "constructor",
+        "contratos/arquivos",
+        "src/sdk",
+        "wrangler.jsonc"
+      ],
+      "commit": "",
+      "ft": "FT-011",
+      "id": "1f4858ee669238fe4ec1a244",
+      "line": 30,
+      "rcf": "_RCF/consulta-hibrida.md",
+      "sentenceSha256": "62c45caf0f1675eb63bfee9390084b4613f711fccc123f2869aa32fa85fbb584",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "constructor",
+        "contratos/arquivos",
+        "src/sdk",
+        "wrangler.jsonc"
+      ],
+      "commit": "",
+      "ft": "FT-011",
+      "id": "0a55cba2630d68291d345642",
+      "line": 32,
+      "rcf": "_RCF/consulta-hibrida.md",
+      "sentenceSha256": "e766d7d7b9eff3b59a4c35f86dcb62219b26f6b0c2b8c9c15262de8cdfcff338",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "contratos/http/v1/openapi.json",
+        "src/portal",
+        "src/sdk",
+        "src/worker"
+      ],
+      "commit": "",
+      "ft": "FT-011",
+      "id": "5c13b9e9114373d1c6ca0543",
+      "line": 34,
+      "rcf": "_RCF/consulta-hibrida.md",
+      "sentenceSha256": "e11ad0687216428d9e14a81c95227a734fae5595a01fa6946e3ca9c2d08ed71e",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "contratos/http/v1/openapi.json",
+        "src/portal",
+        "src/sdk",
+        "src/worker"
+      ],
+      "commit": "",
+      "ft": "FT-011",
+      "id": "1ebf5bdddc158aab7b88f07b",
+      "line": 36,
+      "rcf": "_RCF/consulta-hibrida.md",
+      "sentenceSha256": "b021c24d6cf1a6f766a3427a48a84c06c48858c138877f5d28eef38b44c14733",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "contratos/http/v1/openapi.json",
+        "src/portal",
+        "src/sdk",
+        "src/worker"
+      ],
+      "commit": "",
+      "ft": "FT-011",
+      "id": "e6a162f500b5f1b3ce932862",
+      "line": 38,
+      "rcf": "_RCF/consulta-hibrida.md",
+      "sentenceSha256": "3d263b73c85e7f51653d02895c7c15a15627415c4207da46544f3006e2579376",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "testes"
+      ],
+      "commit": "",
+      "ft": "FT-011",
+      "id": "9f243df52463a126123d5931",
+      "line": 40,
+      "rcf": "_RCF/consulta-hibrida.md",
+      "sentenceSha256": "e10f020e56d167732ebad389b6809098eff46191d8b4dbcb20f77c8ec6f84faf",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
         "src/worker/http"
       ],
       "commit": "",
@@ -1287,6 +1520,70 @@
       "line": 249,
       "rcf": "RCF.md",
       "sentenceSha256": "0c2017117d514935729acfcba788a5bbebc579bb794d2da0596d514e0012278f",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/portal",
+        "src/sdk",
+        "src/worker",
+        "testes"
+      ],
+      "commit": "",
+      "ft": "FT-011",
+      "id": "a0e397ff52aa06e207882c71",
+      "line": 255,
+      "rcf": "RCF.md",
+      "sentenceSha256": "1baa647324e63a5890f582e1902284013c868eaeb252deeda39e1b05fb41d3d8",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/portal",
+        "src/sdk",
+        "src/worker",
+        "testes"
+      ],
+      "commit": "",
+      "ft": "FT-011",
+      "id": "f025b3a7c87fd97fd4d95f24",
+      "line": 257,
+      "rcf": "RCF.md",
+      "sentenceSha256": "a2bd73a3bfa44bc571ded1db601942d8b39edb9eeedbcbeb7b867a5bfaaf8aca",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/portal",
+        "src/sdk",
+        "src/worker",
+        "testes"
+      ],
+      "commit": "",
+      "ft": "FT-011",
+      "id": "76d63a5cb3d4fcf62adaa239",
+      "line": 259,
+      "rcf": "RCF.md",
+      "sentenceSha256": "b670af2bb89f9e66112a5d5599daf99ea2f6aaff3989d967ec33b881a5572e0c",
+      "state": "pending",
+      "syncCommit": ""
+    },
+    {
+      "artifacts": [
+        "src/portal",
+        "src/sdk",
+        "src/worker",
+        "testes"
+      ],
+      "commit": "",
+      "ft": "FT-011",
+      "id": "dd546e8920f4324120e224d2",
+      "line": 261,
+      "rcf": "RCF.md",
+      "sentenceSha256": "ee5d6be1e49dd2fcdbe8a37e27e65b6647a36e697148bf393b6818711c9f0891",
       "state": "pending",
       "syncCommit": ""
     }

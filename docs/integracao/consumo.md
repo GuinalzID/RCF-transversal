@@ -4,6 +4,8 @@
 
 [Guia](../README.md) / Integração / HTTP v1
 
+Para planejar a adoção do catálogo estático, dos dois identificadores e da revalidação por produto, consultar [Como consultar planos e confirmar acesso](consulta-hibrida.md). As rotas novas ainda dependem da FT-011.
+
 O aplicativo faz a consulta pelo titular com sessão válida. O servidor decide o produto autorizado. Enviar preço, identificador de outro titular ou um campo local chamado “pago” não substitui essa verificação.
 
 ## Primeira consulta

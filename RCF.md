@@ -10,7 +10,7 @@ Este repositório contém a especificação do gestor. O marcador `[PENDENTE-COD
 ### Módulos normativos
 
 - Para desenho técnico, persistência, arquivos e leitores, aplicar [Arquitetura](_RCF/arquitetura.md) com §§1–7 e 10.
-- Para integrar um aplicativo, aplicar [Consumo](_RCF/consumo.md) e [OpenAPI v1](contratos/http/v1/openapi.json) com §§3, 7 e o perfil selecionado.
+- Para integrar um aplicativo, aplicar [Consumo](_RCF/consumo.md) e [OpenAPI v1](contratos/http/v1/openapi.json) com §§3, 7 e o perfil selecionado. Para catálogo público e revalidação por produto, aplicar [Consulta híbrida](_RCF/consulta-hibrida.md) com §13.
 - Para projetar interfaces, aplicar [Experiência](_RCF/experiencia.md) com §9 e as restrições do perfil.
 - Para lançamentos e conteúdo, aplicar [Distribuição](_RCF/distribuicao.md) com §§9–11. Para monitorar riscos e contratos externos, aplicar [Auditoria mensal](_RCF/auditoria.md).
 
@@ -247,3 +247,15 @@ Estas fontes orientam a homologação. Tarifas, elegibilidade e cotas dependem d
 **APO5.** A ausência de retorno, busca vazia, falha de rede, inconsistência, processamento interrompido e redirecionamento do navegador NÃO DEVEM comprovar pagamento ou recusa. Correlacionar consulta, intenção, cobrança e evento antes de qualquer efeito. Conservar evidência mínima de transição e erro com horário, origem, referência opaca, tentativa e motivo controlado, sem segredos ou dados das simulações. Recuperar confirmação tardia sem repetir cobrança. Conflito, estorno parcial ou esgotamento de tentativas exige revisão recuperável e auditável. Não concluir aplicação sem efeito esperado ou justificativa verificável de duplicidade ou reversão precedente. [PENDENTE-CODIGO]
 
 **APO6.** O aceite DEVE demonstrar APO1–APO5 com valores limítrofes, mudança de versão, troca de conta, retorno falso ou perdido, consulta divergente, notificação concorrente, queda entre gravações, confirmação atrasada, estorno anterior e posterior, duplicação financeira, isolamento e recuperação. Separar simulação local de homologação. Informar condições da execução independente de núcleo livre e preservar licença, avisos e acesso ao fonte coberto quando aplicáveis. [PENDENTE-CODIGO]
+
+## 13. Consulta híbrida e revalidação por produto
+
+Aplicar [Contrato de consulta híbrida](_RCF/consulta-hibrida.md) com §§2–7, 10–12 e o perfil do produto. O [guia de integração](docs/integracao/consulta-hibrida.md) ilustra a configuração e a operação.
+
+**HIB1.** O gestor DEVE manter no Worker e D1 a autoridade sobre vínculos, elegibilidade individual, preços aceitos, contratos, eventos e direitos. Separar catálogo geral estático, resumo privado do portal e decisão por recurso do aplicativo. Publicar somente condições gerais e material público de verificação. Uma cópia pública nunca comprova pagamento, identifica assinante ou concede acesso. [PENDENTE-CODIGO]
+
+**HIB2.** Cada produto DEVE configurar por ambiente a exigência de CPF e a revalidação online ou por comprovante temporário. Conservar simultaneamente `idPessoa` e `idAutenticacao` na consulta privada híbrida. O CPF serve exclusivamente à unicidade da pessoa no login e na eventual contratação ou contribuição. Não persistir o número. Sem CPF, identificar a conta no provedor. Nenhum dos identificadores substitui a sessão ou autoriza fusão de contas. [PENDENTE-CODIGO]
+
+**HIB3.** A política DEVE limitar a reutilização pela vigência, sessão e tolerância total à revogação. Prevalece a condição mais restritiva entre produto, perfil, recurso e operação. Preservar L4 e HTTP8 para Livra.me, inclusive consulta online nova antes de cada resolução paga. A configuração não habilita uso pago offline, altera concessões anteriores ou dispensa revalidação de preço, pagamento, vínculo, mutação ou ação privilegiada. [PENDENTE-CODIGO]
+
+**HIB4.** A habilitação DEVE comprovar consistência entre Worker, SDK, navegador e servidor consumidor, compatibilidade v1, privacidade, recuperação, limites de F1–F3 e revogação dentro do prazo. Homologar separadamente publicação, consulta privada e reutilização por produto. Falha de uma capacidade preserva as demais sem ampliar acesso. [PENDENTE-CODIGO]

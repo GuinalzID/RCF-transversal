@@ -23,10 +23,14 @@ export function comprovar(
 ) {
   const quando = Date.parse(e.publicadoEm);
   return (
-    !!e.objeto &&
+    typeof e.objeto === "string" &&
+    !!e.objeto.trim() &&
+    e.objeto.length <= 512 &&
     !!d.autor &&
     e.autor === d.autor &&
     e.desafio === d.id &&
+    typeof e.publicadoEm === "string" &&
+    Number.isFinite(quando) &&
     e.publico === true &&
     e.midia === true &&
     e.codigoIsolado === true &&

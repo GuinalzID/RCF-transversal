@@ -168,3 +168,54 @@ it("recusa uma preferência com origem alterada sem devolver a resposta externa"
   expect(await r.text()).toBe("");
   expect(rede).toHaveBeenCalledTimes(3);
 });
+
+it("gera preferência avulsa sem assinatura, recorrência ou dados do benefício", async () => {
+  const id = "123-" + crypto.randomUUID(),
+    init_point = destinoMP("123", id);
+  const chamadas = vi.fn(async (url: string, init: RequestInit) => {
+    if (url.endsWith("/users/me")) return Response.json(vendedor);
+    if (url.endsWith("/payment_methods"))
+      return Response.json([
+        { id: "pix", payment_type_id: "bank_transfer", status: "active" },
+      ]);
+    const corpo = JSON.parse(String(init.body));
+    expect(corpo.items).toEqual([
+      {
+        id: dados.produto,
+        title: "Apoio avulso · produto",
+        quantity: 1,
+        currency_id: "BRL",
+        unit_price: 14.99,
+      },
+    ]);
+    expect(corpo).not.toHaveProperty("auto_recurring");
+    return Response.json(
+      {
+        id,
+        collector_id: 123,
+        init_point,
+        external_reference: dados.contratacao,
+      },
+      { status: 201 },
+    );
+  });
+  vi.stubGlobal("fetch", chamadas);
+  const oferta = {
+    ...dados.oferta,
+    valorMenor: 1499,
+    periodo: "avulso",
+    renovacao: "nenhuma",
+  };
+  expect(
+    (
+      await mp.fetch(
+        pedido("checkout", { oferta: { ...oferta, renovacao: "manual" } }),
+        credenciais,
+      )
+    ).status,
+  ).toBe(400);
+  expect(chamadas).not.toHaveBeenCalled();
+  const resposta = await mp.fetch(pedido("checkout", { oferta }), credenciais);
+  expect(await resposta.json()).toMatchObject({ checkout: init_point });
+  expect(chamadas).toHaveBeenCalledTimes(3);
+});

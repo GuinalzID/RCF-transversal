@@ -4,6 +4,13 @@ import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 const sdk = "dist/sdk";
+// Ensaio isolado. Não inclui contas, armazenamento de credenciais nem rotas públicas.
+await build({
+  entryPoints: ["src/worker/identidade/teste.ts"],
+  bundle: true, platform: "browser", format: "esm", minify: true,
+  outfile: "dist/worker/identidade-teste.mjs", target: "es2022",
+  banner: { js: "/* assinaturas-api · RCF.md · FT-002 · licença pendente */" }
+});
 // MP2. Serviço sem rota pública, distribuído separadamente do SDK e da amostra.
 await build({
   entryPoints: ["src/worker/pagamentos/mercadopago.ts"],

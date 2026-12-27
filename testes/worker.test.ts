@@ -1105,6 +1105,33 @@ it.each(["dispensar", "receber", "inversao"])(
       expect((await criar({ valorMenor: 1501 })).status).toBe(409);
       expect((await criar({}, crypto.randomUUID())).status).toBe(409);
       expect(enviar).toHaveBeenCalledTimes(1);
+      // A retomada pelo SDK não emite um segundo POST ao serviço privado.
+      const cliente = criarCliente({
+        produto,
+        perfil: "portal",
+        baseUrl: "https://gestor.example",
+        obterToken: async () => "abc",
+        origensCheckout: [origemMP],
+      });
+      vi.stubGlobal("fetch", (u: URL, init: RequestInit) =>
+        atender(new Request(u, init), e),
+      );
+      try {
+        expect(await cliente.consultarApoios()).toMatchObject({
+          tipo: "sucesso",
+          dados: { itens: [{ referencia: contrato }] },
+        });
+        expect(
+          await cliente.criarApoio(
+            dados as import("../src/sdk").Modelos["Apoiar"],
+            { chave },
+          ),
+        ).toMatchObject({ tipo: modo === "inversao" ? "pendente" : "sucesso" });
+        expect(enviar).toHaveBeenCalledTimes(1);
+      } finally {
+        cliente.encerrar();
+        vi.unstubAllGlobals();
+      }
       expect((await listar()).itens[0]).toMatchObject({
         pagamento: "pendente",
         referencia: contrato,
@@ -1162,12 +1189,21 @@ it.each(["dispensar", "receber", "inversao"])(
         expect(recibo.fim).toBe(aniversario(pagamento.inicio, 12, "UTC"));
         expect((await direitos()).recursos[0].origens[0].tipo).toBe("apoio");
       }
+      await db
+        .prepare(
+          "INSERT INTO direitos VALUES(?,'titular','caderno','outra-origem','bonus','leitura',?,?,NULL,'1')",
+        )
+        .bind(produto, inicio, fim)
+        .run();
       await consultar("estornado");
       expect((await listar()).itens[0]).toMatchObject({
         pagamento: "estornado",
         efeito: "revertido",
       });
-      expect((await direitos()).revisao).toBe(modo === "receber" ? 2 : 0);
+      expect((await direitos()).revisao).toBe(modo === "receber" ? 3 : 1);
+      expect((await direitos()).recursos[0].origens).toEqual([
+        expect.objectContaining({ referencia: "outra-origem" }),
+      ]);
       expect(
         (await pedir("planos", undefined, undefined, produto)).body.ofertas,
       ).toHaveLength(1);
@@ -1425,3 +1461,83 @@ it.each(["pix", "cartao"])(
   },
   30000,
 );
+
+it("I2 substitui o desafio anterior e vincula uma vez sem reutilizar a prova", async () => {
+  const produto = "vinculo-teste";
+  await produtoMP(produto);
+  await e.DB.prepare("DELETE FROM vinculos WHERE produto=? AND emissor=?")
+    .bind(produto, "https://securetoken.google.com/aplicativo")
+    .run();
+  const anterior = e.IDENTIDADE!;
+  const posse = vi.fn(async (req: Request) => {
+    const { desafio } = (await req.json()) as { desafio: string };
+    return Response.json({
+      sub: "outro",
+      forte: true,
+      valido: true,
+      desafio,
+      projeto: p.projeto,
+      ambiente: "teste",
+    });
+  });
+  e.IDENTIDADE = {
+    fetch: (req) =>
+      req.url.endsWith("/posse") ? posse(req) : anterior.fetch(req),
+  };
+  try {
+    const iniciar = async () =>
+      (await pedir("conta/vincular", { confirmar: true }, undefined, produto))
+        .body.desafio;
+    const confirmar = (desafio: string) =>
+      pedir("conta/confirmar", { desafio, prova: "teste" }, undefined, produto);
+    const um = await iniciar(),
+      dois = await iniciar();
+    expect((await confirmar(um)).status).toBe(409);
+    expect(posse).not.toHaveBeenCalled();
+    expect((await confirmar(dois)).status).toBe(200);
+    expect((await confirmar(dois)).status).toBe(409);
+    expect(posse).toHaveBeenCalledOnce();
+    expect((await confirmar(await iniciar())).status).toBe(409);
+  } finally {
+    e.IDENTIDADE = anterior;
+  }
+});
+it("B3 recusa evidência se a campanha foi retirada durante a verificação", async () => {
+  const produto = "acao-teste";
+  await produtoMP(produto);
+  const d = await pedir(
+    "desafios",
+    { rede: "teste", formato: "texto", codigo: "acao-ficticia-com-mais-de-22" },
+    undefined,
+    produto,
+  );
+  const anterior = e.PROVAS!;
+  e.PROVAS = {
+    async fetch(req) {
+      await e.DB.prepare(
+        "UPDATE produtos SET configuracao=json_remove(configuracao,'$.bonus'),revisao=revisao+1 WHERE produto=?",
+      )
+        .bind(produto)
+        .run();
+      const prova = await anterior.fetch(req);
+      return Response.json({
+        ...((await prova.json()) as object),
+        objeto: "post-acao-teste",
+      });
+    },
+  };
+  try {
+    const resposta = await pedir(
+      "provas",
+      { desafio: d.body.desafio, referencia: "exemplo" },
+      undefined,
+      produto,
+    );
+    expect(resposta.body.resultado).toBe("recusado");
+    expect(
+      (await pedir("direitos", undefined, undefined, produto)).body.revisao,
+    ).toBe(0);
+  } finally {
+    e.PROVAS = anterior;
+  }
+});

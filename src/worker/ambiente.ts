@@ -2,7 +2,7 @@
 import type { D1Database } from "@cloudflare/workers-types";
 import type { Tarifa } from "../dominio/vigencia";
 import type { Oferta } from "../sdk/tipos";
-import { identificador } from "../sdk/validacao";
+import { identificador, lerCorpo } from "../sdk/validacao";
 export type Servico = { fetch: (pedido: Request) => Promise<Response> };
 export interface Ambiente {
   DB: D1Database;
@@ -160,5 +160,5 @@ export async function chamar<T>(
     }),
   );
   exige(resposta.status === 200, 503, "adaptador-indisponivel");
-  return (await resposta.json()) as T;
+  return (await lerCorpo(resposta, 65536)) as T;
 }

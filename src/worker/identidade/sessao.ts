@@ -25,22 +25,9 @@ export type Sessao = {
   expira: number;
   emissor: string;
 };
-/** Valida Firebase no Worker e exige prova independente de revogação pelo serviço privado. */
-export async function autenticar(
-  e: Ambiente,
-  p: Politica,
-  produto: string,
-  bearer: string,
-  perfil: Perfil,
-): Promise<Sessao> {
-  exige(/^Bearer [^\s]+$/.test(bearer), 401, "credencial");
-  const token = bearer.slice(7),
-    projeto = perfil === "aplicativo" ? p.projeto : p[perfil];
+/** Validação independente usada pela API e pela fronteira privada antes de consultar revogação. */
+export async function verificarToken(token: string, projeto: string) {
   const emissor = "https://securetoken.google.com/" + projeto;
-  let sujeito: string, limiteToken: number;
-  // Nenhum ambiente ou perfil dispensa a assinatura. Somente a suíte local
-  // substitui o provedor de chaves por material efêmero de teste.
-  exige(e.IDENTIDADE, 503, "adaptador-ausente");
   try {
     const { payload, protectedHeader } = await jwtVerify(token, chaves, {
       issuer: emissor,
@@ -63,11 +50,31 @@ export async function autenticar(
       401,
       "credencial",
     );
-    sujeito = payload.sub;
-    limiteToken = payload.exp! * 1000;
+    return {
+      sujeito: payload.sub,
+      limiteToken: payload.exp! * 1000,
+      autenticado: payload.auth_time * 1000,
+    };
   } catch {
     throw new Falha(401, "credencial");
   }
+}
+/** Valida Firebase no Worker e exige prova independente de revogação pelo serviço privado. */
+export async function autenticar(
+  e: Ambiente,
+  p: Politica,
+  produto: string,
+  bearer: string,
+  perfil: Perfil,
+): Promise<Sessao> {
+  exige(/^Bearer [^\s]+$/.test(bearer), 401, "credencial");
+  const token = bearer.slice(7),
+    projeto = perfil === "aplicativo" ? p.projeto : p[perfil];
+  const emissor = "https://securetoken.google.com/" + projeto;
+  // Nenhum ambiente ou perfil dispensa a assinatura. Somente a suíte local
+  // substitui o provedor de chaves por material efêmero de teste.
+  exige(e.IDENTIDADE, 503, "adaptador-ausente");
+  const { sujeito, limiteToken } = await verificarToken(token, projeto);
   const v = await chamar<{
     valido: boolean;
     ambiente: string;

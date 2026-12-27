@@ -372,7 +372,12 @@ export async function alterar(
     });
     const instante = Date.now();
     exige(
-      comprovar(prova, { ...d, autor: titular, destino: b.destino }, instante),
+      instante < s.expira &&
+        comprovar(
+          prova,
+          { ...d, autor: titular, destino: b.destino },
+          instante,
+        ),
       409,
       "prova-invalida",
     );
@@ -384,6 +389,7 @@ export async function alterar(
         .prepare(
           `INSERT OR IGNORE INTO resgates SELECT ?,?,?,?,?,?,?
  WHERE EXISTS(SELECT 1 FROM desafios WHERE produto=? AND titular=? AND id=? AND consumido IS NULL AND fim>?)
+ AND EXISTS(SELECT 1 FROM produtos WHERE produto=? AND ativo=1 AND revisao=? AND json_extract(configuracao,'$.bonus')=json(?))
  AND NOT EXISTS(SELECT 1 FROM resgates WHERE produto=? AND titular=? AND inicio>?)
  AND NOT EXISTS(SELECT 1 FROM direitos WHERE produto=? AND titular=? AND recurso=? AND inicio<=? AND (fim IS NULL OR fim>?) AND revogado IS NULL)`,
         )
@@ -399,6 +405,9 @@ export async function alterar(
           titular,
           d.id,
           inicio,
+          produto,
+          ctx.revisao,
+          JSON.stringify(b),
           produto,
           titular,
           iso(instante - b.bloqueioHoras * 3600000),

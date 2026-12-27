@@ -40,6 +40,12 @@ Aplicar 0004-rodadas no D1 integrado antes do Worker. Não aplicada remotamente.
 
 Validação final no Windows com Node 24.24.0, saída 0. Vitest 60/60 em 13,66 s com D1 efêmero e provedor simulado. Build, consumo NodeNext e Bundler com integridade coincidente. Playwright 21/21 em 24,4 s nos três motores da demonstração. O isolamento inicial impediu comunicação local e faltavam motores. Reexecução com localhost e navegadores do projeto em dist/navegadores, sem alteração de dependências versionadas. A demonstração não exercita autenticação e cobrança reais. Rastreio 97/97 confere o mapa normativo, sem atestar a implementação de APO1–6.
 
+## FT-002 · sessão e recuperação em teste isolado
+
+27/12/2026 · Ensaio após d56344a. Serviço privado e gateway de teste em src/worker/identidade/teste.ts. Fontes injetadas de sessão, chave, prova e revogação. Sem credenciais reais ou provisionamento. Prova de posse vinculada a desafio, substituição, uso único e conflito de vínculo conferidos. Prova social revalida a campanha no lote de concessão. Ver [ambientes](../../../../docs/operacao/ambientes.md).
+
+Windows, Node 24, npm run check e npm test, saída 0. 76 testes em 10 arquivos em 19,08 s. Restauração efêmera SQLite e integridade, consulta indexada, preservação do contrato anterior e snapshot independente. Sem prova de prazo de restauração remoto. Os perfis financeiros e de identidade usam terceiros simulados. Em 127.0.0.1 o sandbox bloqueia o Miniflare com EACCES. A execução autorizada com loopback local funcionou.
+
 ## Próximas unidades
 
 1. Obter alvos efetivos de Firebase para aplicativo, portal e administração. A referência de Livra.me consultada documenta configuração pendente. Integrar servidor de sessão e serviço privado de identidade, testar posse, revogação e acessos indevidos sem reutilizar credenciais. Validar separadamente o provedor financeiro, a conta de teste, tarifas e o calendário autorizado de publicação da PTAX. O BCB fornece cotação, não processa cobranças.

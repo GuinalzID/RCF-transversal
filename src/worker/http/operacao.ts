@@ -1,7 +1,7 @@
 /* assinaturas-api · https://github.com/jcempro/assinaturas-api · RCF.md · FT-002 · licença pendente */
 import { type Privado, ofertaAtiva } from "./consultas";
 import { chamar, exige, iso, digest } from "../ambiente";
-import { validar } from "../../sdk/validacao";
+import { validar, uuid } from "../../sdk/validacao";
 import { centavosBRL } from "../../dominio/cambio";
 import { cotar, conversaoValida } from "../ptax";
 
@@ -240,9 +240,19 @@ export async function conta(c: Privado, acao: string, v: unknown) {
   exige(s.forte, 403, "reautenticar");
   const id = crypto.randomUUID();
   if (acao === "vincular") {
-    await e.DB.prepare("INSERT INTO vincular VALUES(?,?,?,?,?,NULL)")
-      .bind(id, produto, s.titular, p.projeto, iso(agora + 180000))
-      .run();
+    // Uma nova solicitação substitui somente o desafio anterior deste titular e destino.
+    await e.DB.batch([
+      e.DB.prepare(
+        "UPDATE vincular SET usado=? WHERE produto=? AND titular=? AND destino=? AND usado IS NULL",
+      ).bind(iso(agora), produto, s.titular, p.projeto),
+      e.DB.prepare("INSERT INTO vincular VALUES(?,?,?,?,?,NULL)").bind(
+        id,
+        produto,
+        s.titular,
+        p.projeto,
+        iso(agora + 180000),
+      ),
+    ]);
     return { desafio: id };
   }
   if (acao === "confirmar") {
@@ -251,8 +261,21 @@ export async function conta(c: Privado, acao: string, v: unknown) {
         typeof v === "object" &&
         "desafio" in v &&
         typeof v.desafio === "string" &&
+        uuid.test(v.desafio) &&
         "prova" in v &&
-        typeof v.prova === "string",
+        typeof v.prova === "string" &&
+        v.prova.length > 0 &&
+        v.prova.length <= 4096,
+    );
+    // Não enviar a prova ao serviço privado para desafio expirado, ocupado ou de outra conta.
+    exige(
+      await e.DB.prepare(
+        "SELECT 1 FROM vincular WHERE id=? AND produto=? AND titular=? AND destino=? AND usado IS NULL AND expira>?",
+      )
+        .bind(v.desafio, produto, s.titular, p.projeto, iso(Date.now()))
+        .first(),
+      409,
+      "desafio-invalido",
     );
     const prova = await chamar<{
       sub: string;
@@ -274,7 +297,10 @@ export async function conta(c: Privado, acao: string, v: unknown) {
         prova.projeto === p.projeto &&
         prova.desafio === v.desafio &&
         prova.ambiente === e.AMBIENTE &&
-        prova.sub,
+        typeof prova.sub === "string" &&
+        prova.sub.length > 0 &&
+        prova.sub.length <= 128 &&
+        Date.now() < s.expira,
       403,
       "posse",
     );

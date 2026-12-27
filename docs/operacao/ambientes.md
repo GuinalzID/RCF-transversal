@@ -13,7 +13,7 @@
 
 ## Reproduzir localmente
 
-O [ensaio do Mercado Pago](mercadopago.md) aplica as migrações 0001 a 0004 em D1 local efêmero e usa o adaptador privado com respostas externas fictícias. A amostra online continua independente.
+O [ensaio do Mercado Pago](mercadopago.md) aplica as migrações 0001 a 0005 em D1 local efêmero e usa o adaptador privado com respostas externas fictícias. A amostra online continua independente.
 
 Use Node.js 24 e npm em uma cópia limpa. Revise o lock antes de instalar. O primeiro comando baixa dependências sem executar seus scripts de instalação. A geração explícita é necessária. Os binários de navegador são um download separado.
 
@@ -32,6 +32,16 @@ O build gera os tipos e validadores, verifica TypeScript e produz `dist/sdk`, `d
 No modo integrado, preparar primeiro os serviços privados e as origens HTTPS. `VITE_INTEGRADO=sim` exige servidor de sessão de mesma origem. Não conectar a interface privada diretamente à amostra. Para um pedido de cópia, autenticar no portal, confirmar uma vez e consultar `GET /v1/produtos/{produto}/conta/historico`. O teste local verifica que duas entregas com a mesma chave produzem um só protocolo pendente. O atendimento efetivo exige operação posterior.
 
 ## Conferir o alvo de teste
+
+### Sessões e recuperação locais
+
+O build gera `dist/worker/identidade-teste.mjs` separado da amostra pública. Em `testes/identidade.test.ts`, o cofre fictício resolve o cookie da área. O servidor `sessaoTeste` verifica origem, perfil e vínculo de cada produto e devolve uma sessão curta sem cache. `identidadeTeste` valida o token e consulta a autoridade privada sobre revogação. O teste troca a fonte de chaves por uma chave temporária em memória. A saída encerra a sessão da área no cofre.
+
+O ensaio não cria contas nem contém credenciais. O login, a emissão do cookie seguro pelo autenticador, o cofre persistente e a fonte de revogação do Firebase ainda precisam de integração externa. Uma prova de posse exige desafio válido do titular e confirmação do outro projeto. Um novo desafio substitui o anterior.
+
+`testes/restauracao.test.ts` exercita a atualização a partir da quarta migração, cópia e recuperação de SQLite com registros fictícios. Este ensaio não mede o tempo de recuperação do D1 remoto.
+
+### Amostra pública isolada
 
 1. Conferir operador, conta e inventário de recursos pelo canal privado. Criar um banco exclusivo vazio, sem reaproveitar produção. Guardar os identificadores apenas no arquivo local ignorado. Não imprimir diagnósticos em log público.
 2. Usar `wrangler.teste.local.json` com `main` igual a `dist/worker/teste.mjs`, `compatibility_date` igual a `2026-01-01`, `workers_dev` ativo, `preview_urls`, `upload_source_maps` e `observability.enabled` desativados. Em `vars` usar `AMBIENTE` igual a `teste` e `ORIGENS` igual a `https://gestor.example`, reservado e sem uso na resposta pública.

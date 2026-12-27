@@ -3,5 +3,5 @@
 
 Resumo operacional gerado de `.ia.rules/continue.ia`.
 
-- **FT-002** — Construção e integração. Sessão, posse, revogação, pagamentos simulados e restauração testados localmente. Faltam homologação externa e validação da distribuição.
-- **FT-011** — Consulta híbrida, vínculo e comprovantes. Implementar e validar a consulta híbrida em teste com a infraestrutura da FT-002.
+- **FT-002** — Construção e integração. Integração local consolidada com FT-011. Aguardam homologação os provedores, o D1 remoto, as cotas e a distribuição.
+- **FT-011** — Consulta híbrida, vínculo e comprovantes. Implementação e validação técnica concluídas em teste local. Aguarda aceite da consulta híbrida. Homologação externa centralizada na FT-002.

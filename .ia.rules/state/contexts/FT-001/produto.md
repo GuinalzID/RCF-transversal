@@ -55,3 +55,7 @@ Windows, Node 24, npm run check e npm test, saída 0. 76 testes em 10 arquivos e
 ## Consolidação de 27/12/2026
 
 FT-002 mantém integrações e distribuição. Ensaios locais comuns sob FT-011. Ver [adendo 01](../../requests/FT-010/adendo-01.md) do titular via chat, SHA-256 63d81bd8d019a0082c3be57f47e89b4a870df6e2ba45bc4ee64b83a13f9ab439.
+
+Ensaio integrado 1c22f74 e mapa bb9e85f. [Evidências comuns da FT-011](../FT-010/mestre.md). O SDK empacotado, a reserva e a restauração após 0006, a consulta paginada, a administração e as decisões do aplicativo passaram nos ensaios locais. Reaproveitar a mesma base de testes na próxima homologação. A amostra online não foi modificada.
+
+Retomar somente o que requer alvo ou decisão externa. Configurar três projetos distintos de teste do Firebase, contas de vendedor e comprador e segredos de teste do Mercado Pago no serviço protegido. Validar a fonte de comprovação para cada campanha e, se exigido, do CPF. Medir no ambiente autorizado o atraso de revogação, as cotas compartilhadas e a recuperação. Conferir migrações remotas antes da aplicação. Não há evidência de execução remota nesta rodada. O nome, a titularidade, a licença e o registro do SDK continuam pendentes. Nenhum publish, release, push ou produção.

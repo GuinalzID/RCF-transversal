@@ -3,6 +3,6 @@ FT-002|tipo=implementacao_codigo|criado_em=2026-12-20T15:21:35-03:00|status=em a
 1/3 Contratos executáveis e SDK | concluído
 2/3 Worker, site e portais | em andamento
 3/3 Homologação e entrega | em andamento
-FT-006|tipo=analise|criado_em=2026-12-27T00:14:52-03:00|status=em andamento|nome=Doações e reciprocidade multiproduto|objetivo=Avaliar viabilidade no Brasil e propor modalidade independente por Issue somente se viável.|depende=FT-001|detalhe=.ia.rules/state/contexts/FT-006/mestre.md
-1/2 Confrontar relações, arquitetura e fontes primárias | em andamento
-2/2 Validar parecer e encaminhamento condicionado | pendente
+FT-006|tipo=analise|criado_em=2026-12-27T00:14:52-03:00|status=pendente de validação|nome=Doações e reciprocidade multiproduto|objetivo=Parecer entregue e Issue #1 verificada. Aguarda validação do parecer, sem implementação.|depende=FT-001|detalhe=.ia.rules/state/contexts/FT-006/mestre.md
+1/2 Confrontar relações, arquitetura e fontes primárias | concluído
+2/2 Validar parecer e encaminhamento condicionado | concluído

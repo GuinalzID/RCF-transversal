@@ -1,0 +1,10 @@
+# Gestor de assinaturas | https://github.com/jcempro/assinaturas-api | RCF.md | licença não definida
+FT-002|tipo=implementacao_codigo|criado_em=2026-12-20T15:21:35-03:00|status=em andamento|nome=Construção e integração|objetivo=Integração local consolidada com FT-011. Aguardam homologação os provedores, o D1 remoto, as cotas e a distribuição.|depende=FT-001|detalhe=.ia.rules/state/contexts/FT-001/produto.md
+1/3 Contratos executáveis e SDK | concluído
+2/3 Worker, site e portais | em andamento
+3/3 Homologação e entrega | em andamento
+FT-011|tipo=implementacao_codigo|criado_em=2026-12-27T17:30:05-03:00|status=pendente de validação|nome=Consulta híbrida, vínculo e comprovantes|objetivo=Implementação e validação técnica concluídas em teste local. Aguarda aceite da consulta híbrida. Homologação externa centralizada na FT-002.|depende=FT-010|detalhe=.ia.rules/state/contexts/FT-010/mestre.md
+1/4 Versionar configuração, vínculo de identidade e contratos | concluído
+2/4 Publicar catálogo e consolidar o resumo privado do portal | concluído
+3/4 Integrar concessões, assinatura e revalidação no SDK e no servidor | concluído
+4/4 Verificar segurança, compatibilidade, custo e distribuição | concluído

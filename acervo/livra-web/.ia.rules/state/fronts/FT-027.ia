@@ -1,0 +1,11 @@
+FT-027|nome=Qualificar o cliente com o CORE completo|tipo=implementacao_codigo|criado_em=2026-12-26T23:00:13-03:00|escopo=Técnico|status=em_andamento|prioridade=alta
+origem=FT-026/request.md e livra-me/core#7 e #8
+dependencias=FT-026, aprovação explícita do DEV e candidato da FT-025 do CORE
+objetivo=Validar o consumidor antigo e a integração sem perda de capacidades ou dados.
+plano=Etapas 5 e 6 de docs/plano-rust.md em livra-me/core. Preservar pin anterior até qualificação e publicação autorizada.
+aceite=Worker real, regressões, contingência, métricas A9, pin, offline e reversão documentados.
+1/3 Comparar candidato isolado e versão vigente, sem trocar o pin [concluído no Chrome e em Vitest]
+2/3 Selecionar o motor conforme provas, testar falhas, migração e retorno [em_andamento]
+prova=41364dc. tests/worker-core.mjs conferiu pin 0.1.22, TS, Rust/WASM, adulteração, indisponibilidade do WASM e retorno ao pin. tests/candidato.config.ts com LIVRA_CANDIDATO apontando ao diretório extraído do CORE executou 102/102 testes da interface no Rust. tsc --noEmit aprovado. Manter TS na produção até A9/N5, offline completo e release autorizada.
+3/3 Após release autorizada, conferir CDN, pacote, Pages e reversão [pendente]
+autorizacao=DEV em .ia.rules/state/requests/FT-026/adendo-01.md, SHA-256 f798c70fcf3b5bdca4e4bdd41db4c28c88cd2f922158556686748e5231082622. WASM e nativos autônomos. Sem autorização de release.

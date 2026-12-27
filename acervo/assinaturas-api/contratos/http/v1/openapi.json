@@ -1,0 +1,2845 @@
+{
+  "openapi": "3.1.2",
+  "info": {
+    "title": "Gestor de assinaturas · consumo",
+    "version": "1.0.0",
+    "description": "Contrato completo de desenvolvimento. Base HTTPS por ambiente. A amostra pública cobre apenas leitura anônima da oferta fictícia. Ver _RCF/consumo.md."
+  },
+  "x-limites": {
+    "entradaBytes": 16384,
+    "respostaBytes": 65536,
+    "tempoTotalMs": 10000
+  },
+  "security": [
+    {
+      "identidade": []
+    }
+  ],
+  "paths": {
+    "/v1/produtos/{produto}/planos": {
+      "get": {
+        "operationId": "listarPlanos",
+        "summary": "Público sem token. Com token, ofertas pessoais do titular.",
+        "parameters": [
+          {
+            "name": "produto",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "X-Contexto",
+            "in": "header",
+            "required": false,
+            "description": "Seleciona a identidade a verificar. O servidor exige projeto e vínculo compatíveis.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "aplicativo",
+                "portal"
+              ],
+              "default": "aplicativo"
+            }
+          }
+        ],
+        "security": [
+          {},
+          {
+            "identidade": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Público sem token. Com token, ofertas pessoais do titular.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Planos"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Http400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Http401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Http403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Http404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Http409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Http429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Http503"
+          }
+        }
+      }
+    },
+    "/v1/produtos/{produto}/direitos": {
+      "get": {
+        "operationId": "consultarDireitos",
+        "summary": "Titular vinculado. Aplicar perfil específico.",
+        "parameters": [
+          {
+            "name": "produto",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Contexto",
+            "in": "header",
+            "required": false,
+            "description": "Seleciona a identidade a verificar. O servidor exige projeto e vínculo compatíveis.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "aplicativo",
+                "portal"
+              ],
+              "default": "aplicativo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "O leitor v1 valida Direitos. O servidor atual valida DireitosAtuais antes do envio. Aplicar HTTP6–7 e o perfil do produto.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Direitos"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Http400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Http401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Http403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Http404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Http409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Http429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Http503"
+          }
+        }
+      }
+    },
+    "/v1/produtos/{produto}/desafios": {
+      "post": {
+        "operationId": "criarDesafio",
+        "summary": "Titular elegível.",
+        "parameters": [
+          {
+            "name": "produto",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Contexto",
+            "in": "header",
+            "required": false,
+            "description": "Seleciona a identidade a verificar. O servidor exige projeto e vínculo compatíveis.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "aplicativo",
+                "portal"
+              ],
+              "default": "aplicativo"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CriarDesafio"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Titular elegível.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Desafio"
+                }
+              }
+            }
+          },
+          "202": {
+            "$ref": "#/components/responses/Http202"
+          },
+          "400": {
+            "$ref": "#/components/responses/Http400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Http401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Http403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Http404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Http409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Http429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Http503"
+          }
+        }
+      }
+    },
+    "/v1/produtos/{produto}/provas": {
+      "post": {
+        "operationId": "verificarProva",
+        "summary": "Titular do desafio. Recusa é resultado conclusivo.",
+        "parameters": [
+          {
+            "name": "produto",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Contexto",
+            "in": "header",
+            "required": false,
+            "description": "Seleciona a identidade a verificar. O servidor exige projeto e vínculo compatíveis.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "aplicativo",
+                "portal"
+              ],
+              "default": "aplicativo"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnviarProva"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Titular do desafio. Recusa é resultado conclusivo.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Prova"
+                }
+              }
+            }
+          },
+          "202": {
+            "$ref": "#/components/responses/Http202"
+          },
+          "400": {
+            "$ref": "#/components/responses/Http400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Http401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Http403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Http404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Http409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Http429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Http503"
+          }
+        }
+      }
+    },
+    "/v1/produtos/{produto}/contratacoes": {
+      "post": {
+        "operationId": "criarContratacao",
+        "summary": "Portal do titular. Checkout externo sem liberação.",
+        "parameters": [
+          {
+            "name": "produto",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Contexto",
+            "in": "header",
+            "required": true,
+            "description": "Seleciona a identidade a verificar. O servidor exige projeto e vínculo compatíveis.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "portal"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Contratar"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Portal do titular. Checkout externo sem liberação.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Checkout"
+                }
+              }
+            }
+          },
+          "202": {
+            "$ref": "#/components/responses/Http202"
+          },
+          "400": {
+            "$ref": "#/components/responses/Http400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Http401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Http403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Http404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Http409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Http429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Http503"
+          }
+        }
+      }
+    },
+    "/v1/produtos/{produto}/assinaturas": {
+      "get": {
+        "operationId": "listarAssinaturas",
+        "summary": "Portal do titular.",
+        "parameters": [
+          {
+            "name": "produto",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "X-Contexto",
+            "in": "header",
+            "required": true,
+            "description": "Seleciona a identidade a verificar. O servidor exige projeto e vínculo compatíveis.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "portal"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Portal do titular.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assinaturas"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Http400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Http401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Http403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Http404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Http409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Http429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Http503"
+          }
+        }
+      }
+    },
+    "/v1/produtos/{produto}/assinaturas/{id}/cancelamento": {
+      "post": {
+        "operationId": "cancelarAssinatura",
+        "summary": "Portal do titular. Nunca encerrar benefício independente.",
+        "parameters": [
+          {
+            "name": "produto",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          },
+          {
+            "name": "X-Contexto",
+            "in": "header",
+            "required": true,
+            "description": "Seleciona a identidade a verificar. O servidor exige projeto e vínculo compatíveis.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "portal"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Cancelar"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Portal do titular. Nunca encerrar benefício independente.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cancelamento"
+                }
+              }
+            }
+          },
+          "202": {
+            "$ref": "#/components/responses/Http202"
+          },
+          "400": {
+            "$ref": "#/components/responses/Http400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Http401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Http403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Http404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Http409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Http429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Http503"
+          }
+        }
+      }
+    },
+    "/v1/produtos/{produto}/apoios": {
+      "get": {
+        "operationId": "consultarApoios",
+        "summary": "Portal do titular. Condições disponíveis e recibos recentes.",
+        "parameters": [
+          {
+            "name": "produto",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Contexto",
+            "in": "header",
+            "required": false,
+            "description": "Seleciona a identidade a verificar. O servidor exige projeto e vínculo compatíveis.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "aplicativo",
+                "portal"
+              ],
+              "default": "aplicativo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Apoios do titular",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Apoios"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Http400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Http401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Http403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Http404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Http409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Http429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Http503"
+          }
+        }
+      },
+      "post": {
+        "operationId": "criarApoio",
+        "summary": "Contribuição avulsa confirmada pelo titular, sem renovação.",
+        "parameters": [
+          {
+            "name": "produto",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Contexto",
+            "in": "header",
+            "required": true,
+            "description": "Seleciona a identidade a verificar. O servidor exige projeto e vínculo compatíveis.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "portal"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Apoiar"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Portal do titular. Checkout externo sem liberação.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Checkout"
+                }
+              }
+            }
+          },
+          "202": {
+            "$ref": "#/components/responses/Http202"
+          },
+          "400": {
+            "$ref": "#/components/responses/Http400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Http401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Http403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Http404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Http409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Http429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Http503"
+          }
+        }
+      }
+    },
+    "/v1/produtos/{produto}/resumo": {
+      "get": {
+        "operationId": "consultarResumo",
+        "summary": "Portal de teste. Primeira página e direitos em uma sessão.",
+        "parameters": [
+          {
+            "name": "produto",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Contexto",
+            "in": "header",
+            "required": false,
+            "description": "Seleciona a identidade a verificar. O servidor exige projeto e vínculo compatíveis.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "aplicativo",
+                "portal"
+              ],
+              "default": "aplicativo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Portal de teste. Primeira página e direitos em uma sessão.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Resumo"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Http400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Http401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Http403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Http404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Http409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Http429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Http503"
+          }
+        }
+      }
+    },
+    "/v1/produtos/{produto}/comprovante": {
+      "get": {
+        "operationId": "consultarComprovante",
+        "summary": "Aplicativo de teste. Decisão privada e prova temporária quando autorizada.",
+        "parameters": [
+          {
+            "name": "produto",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Contexto",
+            "in": "header",
+            "required": false,
+            "description": "Seleciona a identidade a verificar. O servidor exige projeto e vínculo compatíveis.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "aplicativo",
+                "portal"
+              ],
+              "default": "aplicativo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Aplicativo de teste. Decisão privada e prova temporária quando autorizada.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comprovante"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Http400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Http401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Http403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Http404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Http409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Http429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Http503"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "identidade": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Direito": {
+        "type": "object",
+        "properties": {
+          "recurso": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "ativo",
+              "ausente",
+              "futuro",
+              "expirado",
+              "revogado",
+              "nao_confirmado"
+            ]
+          },
+          "origens": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tipo": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[a-z][a-z0-9-]{0,63}$"
+                },
+                "referencia": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "inicio": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "fim": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "format": "date-time",
+                      "pattern": "Z$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "tipo",
+                "referencia",
+                "inicio",
+                "fim"
+              ]
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "recurso",
+          "estado",
+          "origens"
+        ]
+      },
+      "Direitos": {
+        "type": "object",
+        "properties": {
+          "versao": {
+            "const": 1
+          },
+          "produto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "requisicao": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revisao": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "verificadoEm": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "validoAte": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "recursos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Direito"
+            },
+            "maxItems": 100
+          },
+          "assinatura": {
+            "type": "object",
+            "properties": {
+              "estado": {
+                "type": "string",
+                "enum": [
+                  "ativo",
+                  "ausente",
+                  "futuro",
+                  "expirado",
+                  "revogado",
+                  "nao_confirmado"
+                ]
+              },
+              "inicio": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              "fim": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              "plano": {
+                "type": "string",
+                "enum": [
+                  "mensal",
+                  "anual"
+                ]
+              }
+            },
+            "required": [
+              "estado"
+            ],
+            "if": {
+              "properties": {
+                "estado": {
+                  "const": "ativo"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "inicio",
+                "fim",
+                "plano"
+              ]
+            }
+          },
+          "bonus": {
+            "type": "object",
+            "properties": {
+              "estado": {
+                "type": "string",
+                "enum": [
+                  "ativo",
+                  "ausente",
+                  "futuro",
+                  "expirado",
+                  "revogado",
+                  "nao_confirmado"
+                ]
+              },
+              "inicio": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              "fim": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "format": "date-time",
+                "pattern": "Z$"
+              },
+              "recibo": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "estado"
+            ],
+            "if": {
+              "properties": {
+                "estado": {
+                  "const": "ativo"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "inicio",
+                "fim",
+                "recibo"
+              ]
+            }
+          }
+        },
+        "required": [
+          "versao",
+          "produto",
+          "requisicao",
+          "revisao",
+          "verificadoEm",
+          "validoAte"
+        ],
+        "if": {
+          "properties": {
+            "produto": {
+              "const": "livrame"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "assinatura",
+            "bonus"
+          ]
+        },
+        "else": {
+          "required": [
+            "recursos"
+          ]
+        }
+      },
+      "DireitosAtuais": {
+        "description": "Saída do escritor atual, inclusive para livrame. A compatibilidade de leitura permanece em Direitos.",
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Direitos"
+          },
+          {
+            "type": "object",
+            "required": [
+              "recursos"
+            ]
+          }
+        ]
+      },
+      "ReferenciaUSD": {
+        "type": "object",
+        "description": "PTAX de venda, Fechamento, BRL por USD. Total em centavos de real na oferta. Empate para o par. Válida apenas no dia civil indicado em America/Sao_Paulo.",
+        "additionalProperties": false,
+        "properties": {
+          "centavos": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "venda": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,5})([.][0-9]{1,10})?$"
+          },
+          "dia": {
+            "type": "string",
+            "format": "date"
+          },
+          "competencia": {
+            "type": "string",
+            "format": "date"
+          },
+          "calendario": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._-]{1,64}$"
+          },
+          "consultadaEm": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "centavos",
+          "venda",
+          "dia",
+          "competencia",
+          "calendario",
+          "consultadaEm"
+        ]
+      },
+      "Oferta": {
+        "type": "object",
+        "properties": {
+          "plano": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "oferta": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "versaoOferta": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "moeda": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "valorMenor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "casas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "periodo": {
+            "type": "string",
+            "enum": [
+              "unico",
+              "mensal",
+              "anual",
+              "determinado"
+            ]
+          },
+          "renovacao": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "automatica",
+              "nenhuma"
+            ]
+          },
+          "recursos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            },
+            "maxItems": 100
+          },
+          "limites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "recurso": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[a-z][a-z0-9-]{0,63}$"
+                },
+                "quantidade": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "janela": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "recurso",
+                "quantidade",
+                "janela"
+              ]
+            },
+            "maxItems": 100
+          },
+          "meios": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "cartao",
+                "pix",
+                "pix_automatico",
+                "boleto"
+              ]
+            },
+            "maxItems": 100
+          },
+          "elegivel": {
+            "type": "boolean"
+          },
+          "referenciaUSD": {
+            "$ref": "#/components/schemas/ReferenciaUSD"
+          },
+          "condicoes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "plano",
+          "oferta",
+          "versaoOferta",
+          "moeda",
+          "valorMenor",
+          "casas",
+          "periodo",
+          "renovacao",
+          "recursos",
+          "limites",
+          "meios",
+          "elegivel",
+          "condicoes"
+        ]
+      },
+      "Planos": {
+        "type": "object",
+        "properties": {
+          "versao": {
+            "const": 1
+          },
+          "produto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "requisicao": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ofertas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Oferta"
+            },
+            "maxItems": 100
+          },
+          "proximoCursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "versao",
+          "produto",
+          "requisicao",
+          "ofertas"
+        ]
+      },
+      "Assinaturas": {
+        "type": "object",
+        "properties": {
+          "versao": {
+            "const": 1
+          },
+          "produto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "requisicao": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itens": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "plano": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[a-z][a-z0-9-]{0,63}$"
+                },
+                "oferta": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[a-z][a-z0-9-]{0,63}$"
+                },
+                "versaoOferta": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "inicio": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "fim": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "format": "date-time",
+                      "pattern": "Z$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "situacao": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[a-z][a-z0-9-]{0,63}$"
+                },
+                "renovacao": {
+                  "type": "string",
+                  "enum": [
+                    "manual",
+                    "automatica",
+                    "nenhuma"
+                  ]
+                },
+                "proximaCobranca": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "format": "date-time",
+                  "pattern": "Z$"
+                },
+                "acoes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[a-z][a-z0-9-]{0,63}$"
+                  },
+                  "maxItems": 100
+                }
+              },
+              "required": [
+                "id",
+                "plano",
+                "oferta",
+                "versaoOferta",
+                "inicio",
+                "fim",
+                "situacao",
+                "renovacao",
+                "acoes"
+              ]
+            },
+            "maxItems": 100
+          },
+          "proximoCursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "versao",
+          "produto",
+          "requisicao",
+          "itens"
+        ]
+      },
+      "CriarDesafio": {
+        "type": "object",
+        "properties": {
+          "rede": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "formato": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "codigo": {
+            "description": "Código da publicação. No Livra.me, verificar a geração conforme L2. O formato por si só não comprova imprevisibilidade.",
+            "type": "string",
+            "minLength": 22,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        },
+        "required": [
+          "rede",
+          "formato",
+          "codigo"
+        ],
+        "additionalProperties": false
+      },
+      "Desafio": {
+        "type": "object",
+        "properties": {
+          "versao": {
+            "const": 1
+          },
+          "produto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "requisicao": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "desafio": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "emitidoEm": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "expiraEm": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "format": "date-time",
+            "pattern": "Z$"
+          }
+        },
+        "required": [
+          "versao",
+          "produto",
+          "requisicao",
+          "desafio",
+          "emitidoEm",
+          "expiraEm"
+        ]
+      },
+      "EnviarProva": {
+        "type": "object",
+        "properties": {
+          "desafio": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "referencia": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "desafio",
+          "referencia"
+        ],
+        "additionalProperties": false
+      },
+      "Prova": {
+        "type": "object",
+        "properties": {
+          "versao": {
+            "const": 1
+          },
+          "produto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "requisicao": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resultado": {
+            "type": "string",
+            "enum": [
+              "concedido",
+              "recusado"
+            ]
+          },
+          "recibo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "inicio": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "fim": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "format": "date-time",
+            "pattern": "Z$"
+          }
+        },
+        "required": [
+          "versao",
+          "produto",
+          "requisicao",
+          "resultado"
+        ],
+        "if": {
+          "properties": {
+            "resultado": {
+              "const": "concedido"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "recibo",
+            "inicio",
+            "fim"
+          ]
+        },
+        "else": {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "recibo"
+                ]
+              },
+              {
+                "required": [
+                  "inicio"
+                ]
+              },
+              {
+                "required": [
+                  "fim"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "Contratar": {
+        "type": "object",
+        "properties": {
+          "plano": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "oferta": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "versaoOferta": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "meio": {
+            "type": "string",
+            "enum": [
+              "cartao",
+              "pix",
+              "pix_automatico",
+              "boleto"
+            ]
+          }
+        },
+        "required": [
+          "plano",
+          "oferta",
+          "versaoOferta"
+        ],
+        "additionalProperties": false
+      },
+      "Checkout": {
+        "type": "object",
+        "properties": {
+          "versao": {
+            "const": 1
+          },
+          "produto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "requisicao": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contratacao": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "checkout": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://",
+            "maxLength": 2048
+          },
+          "expiraEm": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "format": "date-time",
+            "pattern": "Z$"
+          }
+        },
+        "required": [
+          "versao",
+          "produto",
+          "requisicao",
+          "contratacao",
+          "checkout",
+          "expiraEm"
+        ]
+      },
+      "Cancelar": {
+        "type": "object",
+        "properties": {
+          "confirmar": {
+            "const": true
+          }
+        },
+        "required": [
+          "confirmar"
+        ],
+        "additionalProperties": false
+      },
+      "Cancelamento": {
+        "type": "object",
+        "properties": {
+          "versao": {
+            "const": 1
+          },
+          "produto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "requisicao": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "situacao": {
+            "type": "string",
+            "enum": [
+              "agendado",
+              "encerrado"
+            ]
+          },
+          "efetivoEm": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "format": "date-time",
+            "pattern": "Z$"
+          }
+        },
+        "required": [
+          "versao",
+          "produto",
+          "requisicao",
+          "situacao",
+          "efetivoEm"
+        ]
+      },
+      "Pendencia": {
+        "type": "object",
+        "properties": {
+          "versao": {
+            "const": 1
+          },
+          "produto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "requisicao": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "operacao": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "situacao": {
+            "const": "pendente"
+          }
+        },
+        "required": [
+          "versao",
+          "produto",
+          "requisicao",
+          "operacao",
+          "situacao"
+        ]
+      },
+      "Erro": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "requisicao": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "repetivel": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "codigo",
+          "requisicao",
+          "repetivel"
+        ]
+      },
+      "FaixaApoio": {
+        "type": "object",
+        "properties": {
+          "piso": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99999999999
+          },
+          "recurso": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "periodo": {
+            "type": "string",
+            "enum": [
+              "mensal",
+              "anual"
+            ]
+          }
+        },
+        "required": [
+          "piso",
+          "recurso",
+          "periodo"
+        ],
+        "additionalProperties": false
+      },
+      "PoliticaApoio": {
+        "type": "object",
+        "properties": {
+          "versaoPolitica": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "moeda": {
+            "const": "BRL"
+          },
+          "finalidade": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "pattern": "\\S"
+          },
+          "gratuito": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "pattern": "\\S"
+          },
+          "uso": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "\\S"
+          },
+          "devolucao": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "\\S"
+          },
+          "contestacao": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "\\S"
+          },
+          "meios": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "properties": {
+                "meio": {
+                  "type": "string",
+                  "enum": [
+                    "pix",
+                    "cartao"
+                  ]
+                },
+                "minimo": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 99999999999
+                },
+                "maximo": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 99999999999
+                }
+              },
+              "required": [
+                "meio",
+                "minimo",
+                "maximo"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "faixas": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/FaixaApoio"
+            }
+          }
+        },
+        "required": [
+          "versaoPolitica",
+          "moeda",
+          "finalidade",
+          "gratuito",
+          "uso",
+          "devolucao",
+          "contestacao",
+          "meios",
+          "faixas"
+        ],
+        "additionalProperties": false
+      },
+      "Apoiar": {
+        "type": "object",
+        "properties": {
+          "versaoPolitica": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "moeda": {
+            "const": "BRL"
+          },
+          "valorMenor": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99999999999
+          },
+          "meio": {
+            "type": "string",
+            "enum": [
+              "pix",
+              "cartao"
+            ]
+          },
+          "escolha": {
+            "type": "string",
+            "enum": [
+              "dispensar",
+              "receber"
+            ]
+          },
+          "piso": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99999999999
+          },
+          "aceite": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "confirmar": {
+            "const": true
+          }
+        },
+        "required": [
+          "versaoPolitica",
+          "moeda",
+          "valorMenor",
+          "meio",
+          "escolha",
+          "aceite",
+          "confirmar"
+        ],
+        "additionalProperties": false
+      },
+      "ReciboApoio": {
+        "type": "object",
+        "properties": {
+          "referencia": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "criado": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "versaoPolitica": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "moeda": {
+            "const": "BRL"
+          },
+          "valorMenor": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99999999999
+          },
+          "meio": {
+            "type": "string",
+            "enum": [
+              "pix",
+              "cartao"
+            ]
+          },
+          "escolha": {
+            "type": "string",
+            "enum": [
+              "dispensar",
+              "receber"
+            ]
+          },
+          "faixa": {
+            "$ref": "#/components/schemas/FaixaApoio"
+          },
+          "pagamento": {
+            "type": "string",
+            "enum": [
+              "pendente",
+              "confirmado",
+              "estornado"
+            ]
+          },
+          "efeito": {
+            "type": "string",
+            "enum": [
+              "pendente",
+              "dispensado",
+              "concedido",
+              "revertido",
+              "revisao"
+            ]
+          },
+          "inicio": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "fim": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "format": "date-time",
+            "pattern": "Z$"
+          }
+        },
+        "required": [
+          "referencia",
+          "criado",
+          "versaoPolitica",
+          "moeda",
+          "valorMenor",
+          "meio",
+          "escolha",
+          "pagamento",
+          "efeito"
+        ],
+        "additionalProperties": false
+      },
+      "Apoios": {
+        "type": "object",
+        "properties": {
+          "versao": {
+            "const": 1
+          },
+          "produto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "requisicao": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "canal": {
+            "type": "object",
+            "properties": {
+              "politica": {
+                "$ref": "#/components/schemas/PoliticaApoio"
+              },
+              "responsavel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160,
+                "pattern": "\\S"
+              },
+              "aceite": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "politica",
+              "responsavel",
+              "aceite"
+            ],
+            "additionalProperties": false
+          },
+          "itens": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/ReciboApoio"
+            }
+          }
+        },
+        "required": [
+          "versao",
+          "produto",
+          "requisicao",
+          "itens"
+        ],
+        "additionalProperties": false
+      },
+      "PoliticaHibrida": {
+        "type": "object",
+        "properties": {
+          "exigirCpf": {
+            "type": "boolean"
+          },
+          "modoRevalidacao": {
+            "enum": [
+              "online",
+              "temporaria"
+            ]
+          },
+          "limiteRevogacaoSegundos": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "atrasoMaximoSegundos": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "exigirCpf",
+          "modoRevalidacao",
+          "limiteRevogacaoSegundos",
+          "atrasoMaximoSegundos"
+        ],
+        "additionalProperties": false
+      },
+      "Identificacao": {
+        "type": "object",
+        "properties": {
+          "idPessoa": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "idAutenticacao": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "tipoAutenticacao": {
+            "enum": [
+              "cpf",
+              "idp"
+            ]
+          },
+          "emissor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "projeto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "idPessoa",
+          "idAutenticacao",
+          "tipoAutenticacao",
+          "emissor",
+          "projeto"
+        ],
+        "additionalProperties": false
+      },
+      "Resumo": {
+        "type": "object",
+        "properties": {
+          "versao": {
+            "const": 1
+          },
+          "produto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "requisicao": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ambiente": {
+            "const": "teste"
+          },
+          "identificacao": {
+            "$ref": "#/components/schemas/Identificacao"
+          },
+          "revisaoVinculo": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "revisaoPolitica": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "direitos": {
+            "$ref": "#/components/schemas/DireitosAtuais"
+          },
+          "revisaoContratos": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sobDemanda": {
+            "type": "boolean"
+          },
+          "contratos": {
+            "$ref": "#/components/schemas/Assinaturas"
+          }
+        },
+        "required": [
+          "versao",
+          "produto",
+          "requisicao",
+          "ambiente",
+          "identificacao",
+          "revisaoVinculo",
+          "revisaoPolitica",
+          "direitos",
+          "revisaoContratos",
+          "sobDemanda"
+        ],
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "properties": {
+              "sobDemanda": {
+                "const": false
+              }
+            },
+            "required": [
+              "contratos"
+            ]
+          },
+          {
+            "properties": {
+              "sobDemanda": {
+                "const": true
+              }
+            },
+            "not": {
+              "required": [
+                "contratos"
+              ]
+            }
+          }
+        ]
+      },
+      "DecisaoHibrida": {
+        "type": "object",
+        "properties": {
+          "versao": {
+            "const": 1
+          },
+          "produto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "requisicao": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ambiente": {
+            "const": "teste"
+          },
+          "identificacao": {
+            "$ref": "#/components/schemas/Identificacao"
+          },
+          "revisaoVinculo": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "revisaoPolitica": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "direitos": {
+            "$ref": "#/components/schemas/DireitosAtuais"
+          },
+          "politica": {
+            "$ref": "#/components/schemas/PoliticaHibrida"
+          },
+          "validadeSegundos": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 300
+          },
+          "sessao": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "versao",
+          "produto",
+          "requisicao",
+          "ambiente",
+          "identificacao",
+          "revisaoVinculo",
+          "revisaoPolitica",
+          "direitos",
+          "politica",
+          "validadeSegundos",
+          "sessao"
+        ],
+        "additionalProperties": false
+      },
+      "Comprovante": {
+        "type": "object",
+        "properties": {
+          "versao": {
+            "const": 1
+          },
+          "produto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "requisicao": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ambiente": {
+            "const": "teste"
+          },
+          "identificacao": {
+            "$ref": "#/components/schemas/Identificacao"
+          },
+          "revisaoVinculo": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "revisaoPolitica": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "direitos": {
+            "$ref": "#/components/schemas/DireitosAtuais"
+          },
+          "politica": {
+            "$ref": "#/components/schemas/PoliticaHibrida"
+          },
+          "validadeSegundos": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 300
+          },
+          "sessao": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "prova": {
+            "type": "string",
+            "maxLength": 65536,
+            "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$"
+          }
+        },
+        "required": [
+          "versao",
+          "produto",
+          "requisicao",
+          "ambiente",
+          "identificacao",
+          "revisaoVinculo",
+          "revisaoPolitica",
+          "direitos",
+          "politica",
+          "validadeSegundos",
+          "sessao"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "responses": {
+      "Http400": {
+        "description": "Entrada inválida",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            }
+          }
+        }
+      },
+      "Http401": {
+        "description": "Sessão inválida",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            }
+          }
+        }
+      },
+      "Http403": {
+        "description": "Sem permissão",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            }
+          }
+        }
+      },
+      "Http404": {
+        "description": "Não localizado",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            }
+          }
+        }
+      },
+      "Http409": {
+        "description": "Conflito",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            }
+          }
+        }
+      },
+      "Http429": {
+        "description": "Limite excedido",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "Retry-After": {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            }
+          }
+        }
+      },
+      "Http503": {
+        "description": "Indisponível",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          },
+          "Retry-After": {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Erro"
+            }
+          }
+        }
+      },
+      "Http202": {
+        "description": "Em processamento, sem nova concessão.",
+        "headers": {
+          "Cache-Control": {
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "no-store"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Pendencia"
+            }
+          }
+        }
+      }
+    }
+  }
+}

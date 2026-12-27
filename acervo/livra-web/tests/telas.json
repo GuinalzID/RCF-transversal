@@ -1,0 +1,498 @@
+{
+  "inicio": {
+    "titulo": "E se toda segunda-feira fosse sua?",
+    "controles": 24
+  },
+  "mapa": {
+    "titulo": "O que você quer conquistar?",
+    "controles": 5
+  },
+  "projeto": {
+    "titulo": "E se você pudesse tirar seis meses para si?",
+    "controles": 6
+  },
+  "sonho": {
+    "titulo": "Quando dá para viajar?",
+    "controles": 5
+  },
+  "aposentar": {
+    "titulo": "Quando o salário pode virar uma escolha?",
+    "controles": 9
+  },
+  "escolha": {
+    "titulo": "Qual é a sua pergunta?",
+    "controles": 7
+  },
+  "renda": {
+    "titulo": "Renda e aposentadoria",
+    "controles": 7
+  },
+  "livre": {
+    "titulo": "O que falta descobrir?",
+    "controles": 6
+  },
+  "login": {
+    "titulo": "Entrar no Livra.me",
+    "controles": 6
+  },
+  "cenario": {
+    "titulo": "Quanto guardar por mês?",
+    "controles": 13
+  },
+  "avancado": {
+    "titulo": "Mais opções",
+    "controles": 10
+  },
+  "processando": {
+    "titulo": "Conferindo o cenário",
+    "controles": 3
+  },
+  "resultado": {
+    "titulo": "R$ 78,85 por mês",
+    "controles": 13
+  },
+  "detalhes": {
+    "titulo": "Quanto guardar por mês?",
+    "controles": 7
+  },
+  "limite": {
+    "titulo": "Uma pausa na cota",
+    "controles": 4
+  },
+  "prova": {
+    "titulo": "Por que o bônus está indisponível?",
+    "controles": 4
+  },
+  "precos": {
+    "titulo": "Planos e preços",
+    "controles": 7
+  },
+  "cotacao": {
+    "titulo": "Por que o valor muda?",
+    "controles": 3
+  },
+  "semcotacao": {
+    "titulo": "Conversão em reais indisponível",
+    "controles": 3
+  },
+  "custos": {
+    "titulo": "Custos de manutenção",
+    "controles": 1
+  },
+  "historico": {
+    "titulo": "Como a estimativa foi feita",
+    "controles": 1
+  },
+  "sobre": {
+    "titulo": "Livra.me",
+    "controles": 5
+  },
+  "creditos": {
+    "titulo": "Créditos e licenças",
+    "controles": 3
+  },
+  "menu": {
+    "titulo": "Explore o Livra.me",
+    "controles": 9
+  },
+  "ajustes": {
+    "titulo": "Do seu jeito",
+    "controles": 6
+  },
+  "preferencias": {
+    "titulo": "Lembrar o tema?",
+    "controles": 3
+  },
+  "privacidade": {
+    "titulo": "Você tem o controle",
+    "controles": 5
+  },
+  "conta": {
+    "titulo": "Acesso e dados",
+    "controles": 7
+  },
+  "exclusao": {
+    "titulo": "Antes de excluir",
+    "controles": 3
+  },
+  "ajuda": {
+    "titulo": "Como funciona?",
+    "controles": 7
+  },
+  "avisos": {
+    "titulo": "Avisos e termos",
+    "controles": 5
+  },
+  "offline": {
+    "titulo": "Você está sem internet",
+    "controles": 6
+  },
+  "boot": {
+    "titulo": "Preparando o Livra.me",
+    "controles": 1
+  },
+  "skeleton": {
+    "titulo": "Preparando os caminhos",
+    "controles": 1
+  },
+  "porque": {
+    "titulo": "O melhor da viagem? Poder ficar.",
+    "controles": 16
+  },
+  "site": {
+    "titulo": "Mapa do site",
+    "controles": 12
+  },
+  "guia": {
+    "titulo": "Uma decisão por vez",
+    "controles": 5
+  },
+  "glossario": {
+    "titulo": "Entenda a conta",
+    "controles": 2
+  },
+  "termos": {
+    "titulo": "Condições de uso",
+    "controles": 4
+  },
+  "licenca": {
+    "titulo": "O que você pode reutilizar",
+    "controles": 3
+  },
+  "doacao": {
+    "titulo": "Ajude a manter o Livra.me",
+    "controles": 2
+  },
+  "padroes": {
+    "titulo": "Padrões de cálculo",
+    "controles": 6
+  },
+  "indices": {
+    "titulo": "Qual taxa usar?",
+    "controles": 13
+  },
+  "janela": {
+    "titulo": "Período de comparação",
+    "controles": 4
+  },
+  "fontes": {
+    "titulo": "De onde vêm as taxas?",
+    "controles": 4
+  },
+  "atualizacao": {
+    "titulo": "Atualizando a referência",
+    "controles": 3
+  },
+  "falhaDados": {
+    "titulo": "Série indisponível",
+    "controles": 2
+  },
+  "correcao": {
+    "titulo": "Dinheiro de hoje ou de amanhã?",
+    "controles": 13
+  },
+  "imposto": {
+    "titulo": "Quanto sobra após o imposto?",
+    "controles": 6
+  },
+  "calendario": {
+    "titulo": "Quando começa a renda?",
+    "controles": 13
+  },
+  "inversao": {
+    "titulo": "Qual valor você procura?",
+    "controles": 14
+  },
+  "conferencia": {
+    "titulo": "Confira a pergunta",
+    "controles": 3
+  },
+  "series": {
+    "titulo": "Evolução da reserva",
+    "controles": 9
+  },
+  "comparacao": {
+    "titulo": "O que a taxa muda?",
+    "controles": 2
+  },
+  "salvos": {
+    "titulo": "Minhas simulações",
+    "controles": 3
+  },
+  "armazenamento": {
+    "titulo": "Dados neste aparelho",
+    "controles": 4
+  },
+  "limpar": {
+    "titulo": "Descartar os rascunhos?",
+    "controles": 2
+  },
+  "limpo": {
+    "titulo": "Rascunhos descartados",
+    "controles": 2
+  },
+  "perfil": {
+    "titulo": "Olá, Alex",
+    "controles": 5
+  },
+  "direitos": {
+    "titulo": "Seus dados e seus direitos",
+    "controles": 4
+  },
+  "desvincular": {
+    "titulo": "Desvincular o Google?",
+    "controles": 2
+  },
+  "reautenticar": {
+    "titulo": "Confirme que é você",
+    "controles": 2
+  },
+  "confirmarExclusao": {
+    "titulo": "Última confirmação",
+    "controles": 2
+  },
+  "excluida": {
+    "titulo": "Conta excluída no exemplo",
+    "controles": 1
+  },
+  "falhaLogin": {
+    "titulo": "A entrada não foi concluída",
+    "controles": 2
+  },
+  "acesso": {
+    "titulo": "Seu acesso",
+    "controles": 5
+  },
+  "franquia": {
+    "titulo": "Mais 2 cálculos nesta hora",
+    "controles": 5
+  },
+  "desafio": {
+    "titulo": "Como funcionaria o código?",
+    "controles": 3
+  },
+  "verificar": {
+    "titulo": "Como verificar uma postagem?",
+    "controles": 5
+  },
+  "provaFalhou": {
+    "titulo": "Não conseguimos confirmar",
+    "controles": 2
+  },
+  "bonus": {
+    "titulo": "Como ficariam seus 10 dias",
+    "controles": 2
+  },
+  "assinatura": {
+    "titulo": "Seu plano está válido?",
+    "controles": 9
+  },
+  "vigente": {
+    "titulo": "Plano anual vigente",
+    "controles": 2
+  },
+  "expirada": {
+    "titulo": "A vigência terminou",
+    "controles": 2
+  },
+  "futura": {
+    "titulo": "Seu plano ainda não começou",
+    "controles": 2
+  },
+  "ausente": {
+    "titulo": "Nenhum plano confirmado",
+    "controles": 2
+  },
+  "revogada": {
+    "titulo": "Direito revogado",
+    "controles": 2
+  },
+  "indisponivel": {
+    "titulo": "Direito não confirmado",
+    "controles": 2
+  },
+  "recuperar": {
+    "titulo": "Recupere seu vínculo",
+    "controles": 2
+  },
+  "avaliar": {
+    "titulo": "O exemplo ajudou?",
+    "controles": 8
+  },
+  "compartilhar": {
+    "titulo": "Que sonho vale planejar?",
+    "controles": 2
+  },
+  "retornoSocial": {
+    "titulo": "Seu acesso continua igual",
+    "controles": 2
+  },
+  "checandoPost": {
+    "titulo": "É possível conferir a publicação?",
+    "controles": 2
+  },
+  "pendenteSocial": {
+    "titulo": "Nenhum bônus concedido",
+    "controles": 2
+  },
+  "retornoPlano": {
+    "titulo": "Já voltou da contratação?",
+    "controles": 2
+  },
+  "validandoPlano": {
+    "titulo": "Conferir o acesso pago",
+    "controles": 2
+  },
+  "planoPendente": {
+    "titulo": "Direito não confirmado",
+    "controles": 2
+  },
+  "estados": {
+    "titulo": "Explore outras situações",
+    "controles": 12
+  },
+  "excecoes": {
+    "titulo": "Quando não há uma resposta única",
+    "controles": 9
+  },
+  "invalida": {
+    "titulo": "Confira os campos",
+    "controles": 4
+  },
+  "semSolucao": {
+    "titulo": "A meta não fecha",
+    "controles": 2
+  },
+  "semIgualdade": {
+    "titulo": "Entre dois centavos",
+    "controles": 2
+  },
+  "multiplas": {
+    "titulo": "Há mais de uma resposta",
+    "controles": 2
+  },
+  "indeterminada": {
+    "titulo": "Não há uma taxa única",
+    "controles": 2
+  },
+  "inconclusiva": {
+    "titulo": "Não foi possível confirmar",
+    "controles": 2
+  },
+  "cancelada": {
+    "titulo": "Cálculo cancelado",
+    "controles": 2
+  },
+  "obsoleta": {
+    "titulo": "Você alterou o cenário",
+    "controles": 2
+  },
+  "aportes": {
+    "titulo": "Todo mês cabe a mesma parcela?",
+    "controles": 9
+  },
+  "sazonal": {
+    "titulo": "E se eu pular dois meses?",
+    "controles": 2
+  },
+  "sequencia": {
+    "titulo": "E se a queda vier primeiro?",
+    "controles": 3
+  },
+  "liquido": {
+    "titulo": "Quanto do ganho fica comigo?",
+    "controles": 2
+  },
+  "hipoteses": {
+    "titulo": "Como saber se a renda cabe?",
+    "controles": 2
+  },
+  "inflacao": {
+    "titulo": "Se os preços subirem como em 2024?",
+    "controles": 3
+  },
+  "custo": {
+    "titulo": "Você juntou R$ 6 mil. Dá para viajar?",
+    "controles": 4
+  },
+  "poder": {
+    "titulo": "O último saque vai pagar as mesmas contas?",
+    "controles": 7
+  },
+  "longevidade": {
+    "titulo": "E se você viver até os 105?",
+    "controles": 4
+  },
+  "naoEncontrada": {
+    "titulo": "Esta tela não existe",
+    "controles": 2
+  },
+  "indicePronto": {
+    "titulo": "A referência está pronta",
+    "controles": 2
+  },
+  "semSessao": {
+    "titulo": "Entre de novo para calcular",
+    "controles": 2
+  },
+  "prazoIncerto": {
+    "titulo": "Precisamos confirmar o prazo",
+    "controles": 2
+  },
+  "semEstimativa": {
+    "titulo": "Ainda não há prazo estimado",
+    "controles": 2
+  },
+  "referencia": {
+    "titulo": "De onde vem a renda do exemplo?",
+    "controles": 2
+  },
+  "roteiroReal": {
+    "titulo": "Quanto custa viver no seu ritmo?",
+    "controles": 3
+  },
+  "acumularReal": {
+    "titulo": "O que guardar nos próximos 20 anos?",
+    "controles": 6
+  },
+  "aporteFixo": {
+    "titulo": "E se o depósito ficar congelado?",
+    "controles": 3
+  },
+  "viradaReal": {
+    "titulo": "Chegou aos 60. E agora?",
+    "controles": 6
+  },
+  "saquesReais": {
+    "titulo": "O que cada saque paga?",
+    "controles": 11
+  },
+  "saldoReal": {
+    "titulo": "O saldo aumentou. A renda dura mais?",
+    "controles": 7
+  },
+  "ultimoReal": {
+    "titulo": "A última retirada paga as mesmas contas.",
+    "controles": 6
+  },
+  "viagemReal": {
+    "titulo": "A viagem de R$ 6 mil ainda vai caber?",
+    "controles": 2
+  },
+  "cotacaoMeta": {
+    "titulo": "O pacote ficou mais caro.",
+    "controles": 2
+  },
+  "semPrecoMeta": {
+    "titulo": "Ainda não dá para confirmar a compra.",
+    "controles": 2
+  },
+  "reverMeta": {
+    "titulo": "Como fechar a diferença?",
+    "controles": 2
+  },
+  "reservaReal": {
+    "titulo": "Por quantos meses as contas estão cobertas?",
+    "controles": 2
+  }
+}

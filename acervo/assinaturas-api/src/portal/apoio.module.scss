@@ -1,0 +1,57 @@
+/* assinaturas-api · https://github.com/jcempro/assinaturas-api · RCF.md · FT-002 / FT-008 · licença pendente */
+.apoio {
+  overflow-wrap: anywhere;
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  caption,
+  th,
+  td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.85rem 0.4rem;
+    border-bottom: 1px solid var(--linha);
+  }
+  caption {
+    color: var(--acento);
+    font-weight: 600;
+  }
+  tbody th {
+    width: 48%;
+  }
+  fieldset {
+    border: none;
+    margin: 0;
+    min-width: 0;
+    padding: 0;
+  }
+  legend {
+    font-weight: 600;
+  }
+  .radio {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    min-height: 2.75rem;
+    font-weight: 400;
+    margin: 0.25rem 0;
+  }
+  input[type="radio"] {
+    width: 1.25rem;
+    height: 1.25rem;
+    min-height: 0;
+    flex: none;
+    padding: 0;
+    accent-color: var(--acao);
+  }
+  button:disabled {
+    cursor: default;
+  }
+  summary {
+    margin-top: 1.5rem;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+}

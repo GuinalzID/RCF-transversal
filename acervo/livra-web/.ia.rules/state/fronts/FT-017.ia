@@ -1,0 +1,7 @@
+FT-017|nome=Contratos da aplicação web|tipo=implementacao_normativa|criado_em=2026-12-26T20:56:40-03:00|escopo=Técnico|status=concluida|prioridade=alta
+origem=livra-me/core@ec7f57a, FT-015, adendos 02, 04–06, issues core#4 e core#7
+objetivo=Transferir seleção, jornada, dados e hospedagem para o cliente sem modificar o negócio.
+plano=Preservar U, X, D3, P, V, M, isolar referências ao motor C/N e a dados de terceiros.
+aceite=RCF e rastreabilidade dos módulos migrados, proteção de licença e privacidade.
+1/1 Segregar os contratos e verificar a cobertura [concluído]
+resultado=b2775e7, oito módulos e 114 requisitos conferidos. Matriz de continuidade em core@69d4a85 docs/separacao.md.

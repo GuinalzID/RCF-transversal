@@ -1,0 +1,1 @@
+Aprovo a FT-007 e autorizo a implementação integral da FT-008. Execute também tudo o que puder da FT-002 sem depender de mim, exclusivamente em ambiente de teste.

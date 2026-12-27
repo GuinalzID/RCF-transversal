@@ -1,5 +1,11 @@
 # FT-007 e FT-008 · Apoio e pagamentos
 
+## Execução de teste · 27/12/2026
+
+Titular via chat, [adendo 02](../../requests/FT-007/adendo-02.md), SHA-256 a6eba20629c600372ccdc72b30371b26d9e865d7ecfba854ba6dbc45ca806107. FT-007 aceita. FT-008 autorizada integralmente no teste sobre 35a56c0. [FT-002](../FT-001/produto.md) em paralelo lógico. Sem ativação externa, CPF, indicação ou promoção de branch.
+
+1/3 Implementar e testar contrato aditivo, política optativa e escolha em unidades menores. 2/3 Após contrato, persistir aceite isolado, reutilizar conciliação e validar recibo, reversão e recuperação. 3/3 Integrar portal e documentação, verificar jornadas, SDK empacotado, build e mapa. Critérios APO1–6, inclusive retirada da política sem perda de histórico. Comparar bytes dos artefatos sob a mesma configuração.
+
 ## Verificação normativa
 
 FT-007, RCF §12 APO1–6. Acréscimo de 3.808 bytes (cerca de 950 tokens estimados a quatro bytes por token) na mesma leitura, seis contratos novos de escolha, fronteiras, pagamento e validação. Sem substituição das 91 entradas anteriores. Rastreio oficial validou 97/97. Módulos alcançáveis e alvos relativos presentes. Não antecipar ativação da FT-008. A correção independente de E1–E3 e MP3 segue na FT-002.

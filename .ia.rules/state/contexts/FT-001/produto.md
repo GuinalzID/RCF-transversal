@@ -1,6 +1,8 @@
 <!-- jcempro/assinaturas-api · https://github.com/jcempro/assinaturas-api · RCF.md · autoria e licença do produto não declaradas -->
 # FT-002 · implementação de código · técnica · prioridade alta
 
+27/12/2026 · [Continuação autorizada](../../requests/FT-007/adendo-02.md), origem e hash no [mestre](../FT-007/mestre.md). Etapas 2–3 em teste. Priorizar sessão, identidade e provas privadas, recuperação, concorrência, acessibilidade, artefatos e regressão com dados sintéticos. Manter destinos externos desligados.
+
 Criada em 2026-12-20T15:21:35-03:00. Em andamento após [aceite de FT-001 e autorização](../../requests/FT-001/adendo-03.md) sobre aed75aa, SHA-256 do adendo 05eaed52d19ab3ddc01c3ab0a6c019268a6344848f5de0f0fe1cb6c83ae35172. [Pedido e limites](mestre.md). Entregar software conforme RCF.md, separado do pacote da governança. Sem autorização para operar pagamentos ou publicar em registro externo.
 
 1/3 Implementação inicial validada. Node 24.24.0, TypeScript 5.9.3 e Ajv standalone. Sete testes do SDK e tarball verificado offline em consumidores NodeNext e Bundler. Nome provisório e aprovação de distribuição pendente. Base aed75aa, sem código do gestor. 1/2 preparar manifesto do produto, configuração, validação e tipos. 2/2 gerar SDK ESM com declarações, compilar consumidor isolado e ensaiar compatibilidade. Previsão no primeiro incremento técnico.

@@ -1,6 +1,7 @@
 """Verificação sem rede a partir dos objetos Git em um clone completo."""
 import hashlib
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -30,6 +31,18 @@ def check():
     items = manifest["arquivos"]
     if len(files) != len(items) or set(files) != {i["destino"] for i in items}:
         sys.exit("Itens ausentes, adicionais ou duplicados.")
+    # A mesma FT pode existir em duas origens. A chave é composta e o estado é literal.
+    frentes = json.loads((ROOT / "frentes.json").read_bytes())["frentes"]
+    catalogo = {f["arquivo"]: f for f in frentes}
+    esperadas = {p for p in files if re.fullmatch(r"acervo/[^/]+/\.ia\.rules/state/fronts/FT-\d+\.ia", p)}
+    if set(catalogo) != esperadas or len(catalogo) != len(frentes):
+        sys.exit("Frente ausente, duplicada ou sem origem.")
+    chaves = set()
+    for n in (1, 2):
+        base = f"HEAD:.ia.rules/state/requests/RCF-{n}/"
+        valor = hashlib.sha256(git("show", base + "issue.md")).hexdigest().upper()
+        if valor not in git("show", base + "origem.txt").decode():
+            sys.exit(f"Captura da issue {n} alterada.")
     with subprocess.Popen(["git", "-C", str(ROOT), "cat-file", "--batch"],
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
         for item in items:
@@ -42,13 +55,24 @@ def check():
             header = process.stdout.readline().decode().split()
             if header != [oid, "blob", str(item["bytes"])]:
                 sys.exit("Tamanho ou tipo divergente em " + path)
-            digest = hashlib.sha256(process.stdout.read(item["bytes"])).hexdigest()
+            dados = process.stdout.read(item["bytes"])
+            digest = hashlib.sha256(dados).hexdigest()
+            if path in catalogo:
+                f = catalogo[path]
+                campos = dados.decode("utf-8-sig").splitlines()[0].split("|")
+                meta = dict(c.split("=", 1) for c in campos[1:] if "=" in c)
+                chave = (item["origem"], campos[0])
+                if (chave in chaves or chave != (f["origem"], f["id"])
+                        or f["blob"] != oid or f["estado"] != meta["status"]
+                        or f["nome"] != meta["nome"]):
+                    sys.exit("Rastreabilidade divergente em " + path)
+                chaves.add(chave)
             if process.stdout.read(1) != b"\n" or digest != item["sha256"]:
                 sys.exit("SHA-256 divergente em " + path)
         process.stdin.close()
         if process.wait():
             sys.exit("Falha na leitura de objetos.")
-    print(f"Verificados {len(items)} arquivos, árvore e ancestralidade de {source['commit']}.")
+    print(f"Verificados {len(items)} arquivos, {len(chaves)} frentes, 2 capturas, árvore e ancestralidade de {source['commit']}.")
 
 
 if __name__ == "__main__":

@@ -142,7 +142,7 @@
     "release": "npm run shared:lifecycle:release --",
     "release:publish": "npm run agent:release:publish --",
     "release:trigger": "npm run agent:release:trigger",
-    "test": "npm run agent:test"
+    "test": "python verificar.py && node documentacao.mjs"
   },
   "agentsGovernance": {
     "schema": 1,
@@ -183,5 +183,9 @@
       "test": "3bea3479c8caac1aa0541b6a82391e88e26da53e8e60ceaf3d8aca988a09c299"
     },
     "repositoryProfile": "consumer"
+  },
+  "devDependencies": {
+    "mermaid": "13.0.0",
+    "playwright": "1.66.1"
   }
 }

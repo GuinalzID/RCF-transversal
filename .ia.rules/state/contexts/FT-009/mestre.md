@@ -7,7 +7,42 @@ Parecer técnico e de negócio solicitado pelo titular no chat de 27/12/2026. [F
 
 2/2 · Após o confronto, verificar se cada alternativa preserva titularidade, segregação, acesso, correção de pagamentos e revogação. Separar garantia documental de hipótese de operação. Aceite por parecer com custo por tipo de consulta, casos de falha e decisões anteriores a qualquer mudança de contrato.
 
-## Parecer para decisão
+## Parecer revisto em 27/12/2026
+
+O [primeiro adendo](../../requests/FT-009/adendo-01.md) (SHA-256 `d74d32ccb3e9eb90bc7bf9c1c3944cb330c454b280e9a74ef8257356cf0b9c9b`) esclarece o par de identificadores. O [segundo](../../requests/FT-009/adendo-02.md) (SHA-256 `4b82d7bc2b575c879384c1db2bbb274238d24a778a37cc8d7b0f9b1de54fcff7`) limita a finalidade do CPF à unicidade da pessoa física no login e na eventual contratação. Esta leitura prevalece sobre a interpretação inicial. Não se exige que o consumidor saiba o CPF, consulte uma pessoa pelo documento ou comprove a identidade civil a cada uso.
+
+### Decisão de identidade e conferência
+
+O [Worker](../../../../src/worker/identidade/sessao.ts#L110) já valida o sujeito do provedor e procura o titular interno na [tabela de vínculos](../../../../migracoes/d1/0001-gestor.sql#L8). Proposta de mapeamento a confirmar para a API, sem renomear os dois campos indicados pelo solicitante.
+
+| Informação | Com CPF vinculado | Sem CPF e com produto que o dispensa |
+| --- | --- | --- |
+| `idPessoa` | Referência opaca e estável do titular no produto | A mesma categoria de referência opaca |
+| `idAutenticacao` | Resultado versionado de `gerarHashHibrido` sobre CPF normalizado | ID do sujeito do IdP padrão, contextualizado por emissor, projeto e ambiente |
+| Origem do login validado | Sessão do provedor vinculada à pessoa | Sessão do provedor vinculada à pessoa |
+
+O nome `idAutenticacao` designa um identificador de comparação. Conhecer esse valor não autentica uma sessão. Preservar internamente a origem do login nos dois casos. O [OpenID Connect, §5.7](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability) delimita o significado do sujeito ao emissor.
+
+1. **Vinculação.** Adotar como hipótese a unicidade por ambiente e produto, dado o escopo da configuração. Se o produto exigir CPF, não completar o acesso ao produto nem a contratação pela alternativa sem CPF. Processar o CPF apenas transitoriamente, sem persistir o número. Se navegador e servidor recalcularem, padronizar os 11 dígitos com zeros iniciais, codificação, escopo, parâmetros, versão e representação. Conferir equivalência com dados sintéticos. Um hash livremente enviado pelo cliente não comprova sua origem.
+2. **Unicidade na escrita.** Na autoridade de registro, reservar atomicamente cada identificador de CPF para um único `idPessoa` no escopo. Unicidade apenas sobre o par permite dois IDs de pessoa diferentes usarem o mesmo CPF. Impedir também que a mesma pessoa interna adquira dois CPFs ativos. Repetir o vínculo original é idempotente. A mudança de algoritmo não abre nova vaga. A conferência estática posterior não impede duas inscrições simultâneas.
+3. **Outro login.** Se o CPF já corresponde a P1 e o login resolve P2, impedir a segunda vinculação independente. Não revelar P1, transferir a compra ou fundir contas automaticamente. Oferecer vinculação explícita com prova dos dois acessos conforme I2, ou recuperação. Um segundo login legitimamente vinculado a P1 continua representando P1. A regra não limita planos, compras, contribuições ou dispositivos.
+4. **Consulta.** O produto recebe o par de uma sessão validada e compara ambos com o mesmo registro da API no escopo correto. O consumidor que já recebeu o ID dispensa o número e o recálculo. Só havendo entrada voluntária do CPF no cliente cabe recalcular ali. Par correspondente indica consistência do vínculo. Vigência e revogação continuam verificações próprias. Ler os dois valores do mesmo arquivo público e compará-los entre si não demonstra vínculo com a sessão.
+
+### Casos de controle e limite da garantia
+
+| Situação | Resultado esperado |
+| --- | --- |
+| P1 e P2 tentam reservar o mesmo CPF ao mesmo tempo | No máximo uma reserva ativa. A outra segue para resolução de conflito |
+| Mesmo login tenta contratar como outra pessoa | A sessão determina o titular. Recusar divergência antes do checkout |
+| Duas contas diferentes apresentam CPFs distintos de terceiros | Só a unicidade dos números deixa ambas passarem. Uma fonte confiável que ateste a relação entre pessoa e CPF reduz esse risco |
+| Duas pessoas usam a mesma sessão ou credencial | O par permanece igual. Reautenticação em operação crítica reduz o risco de uso indevido, sem garantir exclusividade física contínua |
+| Produto sem CPF, dois sujeitos diferentes | Há unicidade de conta no emissor. Não há evidência de quantas pessoas físicas estão envolvidas |
+
+A propriedade demonstrável sem verificação externa é **um CPF declarado por titular e um titular por CPF no escopo**. Para sustentar a afirmação sobre pessoa física, vincular o CPF a uma identidade verificada na entrada ou recuperação e proteger o acesso posterior. Não é necessário consultar o CPF a cada compra. A publicação do hash não reforça a unicidade. A exposição de um hash isolado em uma lista pública continua permitindo associação por quem conhece o CPF. Um comprovante privado assinado é uma opção de transporte da associação, independente da regra de cadastro.
+
+A análise abaixo documenta a avaliação inicial e alternativas de privacidade e custo. A alternativa de HMAC privado não reproduz o cálculo público solicitado. Nenhuma alternativa substitui automaticamente o par especificado nos adendos. A API v1, o RCF e a aplicação permanecem inalterados. O próximo passo de especificação é definir a origem de confiança do vínculo e confirmar o mapeamento de `idPessoa` e o escopo da unicidade.
+
+## Análise inicial e alternativas
 
 Recomenda-se separar três perguntas. A sessão identifica uma conta. A verificação de titularidade liga uma pessoa ao documento apresentado. A concessão determina quais recursos essa conta usa agora. Uma política de unicidade controla quantos titulares internos podem estar ligados ao mesmo documento em um produto. A autenticação de uma conta, por si só, não assegura que sempre a opere a mesma pessoa.
 
@@ -56,4 +91,4 @@ Para produtos compatíveis, avaliar [JWS assimétrico](https://www.rfc-editor.or
 
 Análise documental do RCF, [OpenAPI](../../../../contratos/http/v1/openapi.json#L13) com identidade global e exceção para planos, código, migrações e fontes primárias. Sem benchmark, homologação de identidade, teste de carga ou publicação. Registro via `agent:state request` após o Windows bloquear a criação do vínculo no sandbox. Verificação por `agent:state feature FT-009`, hash da fonte, conferência de links, `agent:handoff` e revisão do diff. Os adaptadores de escrita Git desta versão só sinalizam capacidade degradada. Registro local pelo Git, sem envio remoto.
 
-A decisão pendente é se o consumidor deve descobrir uma contratação com o CPF isolado ou verificar a prova privada apresentada pelo titular. A primeira opção divulga o vínculo a terceiros e conflita com I4 e D1–D3. Fundir contas com base nela também infringiria I2. Recomenda-se a segunda. Confirmar também a exigência de titularidade verificada, o escopo de unicidade e a tolerância a revogação por produto. Uma eventual mudança de contrato requer frentes normativa e técnica distintas.
+Os adendos substituem a pergunta inicial sobre consulta pelo CPF isolado. Preservar I2, I4, D1–D3 e a tolerância de revogação de cada produto. Uma eventual mudança de contrato requer frentes normativa e técnica distintas.

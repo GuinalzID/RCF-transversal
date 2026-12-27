@@ -1,0 +1,1 @@
+O unico objetivo do CPF seria garantir que o login/autenticação e possivel contratação de produto ocorrer por uma única pessoa Fisica.

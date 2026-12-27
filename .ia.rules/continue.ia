@@ -10,6 +10,6 @@ FT-008|tipo=implementacao_codigo|criado_em=2026-12-27T13:45:29-03:00|status=pend
 1/3 Contratos e validação das escolhas | pendente
 2/3 Pagamento, rastreabilidade e acesso | pendente
 3/3 Portal, testes e documentação | pendente
-FT-009|tipo=analise|criado_em=2026-12-27T17:10:00-03:00|status=pendente de validação|nome=CPF e consulta de benefícios|objetivo=Parecer pronto. Definir titularidade e alcance da consulta antes de alterar o RCF.|depende=FT-001|detalhe=.ia.rules/state/contexts/FT-009/mestre.md
+FT-009|tipo=analise|criado_em=2026-12-27T17:10:00-03:00|status=pendente de validação|nome=CPF e consulta de benefícios|objetivo=Parecer revisto sobre unicidade da pessoa no login e na contratação e conferência do par de IDs.|depende=FT-001|detalhe=.ia.rules/state/contexts/FT-009/mestre.md
 1/2 Confrontar a proposta com o contrato e as fontes primárias | concluído
-2/2 Verificar alternativas, cenários e decisões pendentes | concluído
+2/2 Avaliar os dois adendos, a unicidade e os limites da conferência | concluído

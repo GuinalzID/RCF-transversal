@@ -6,6 +6,12 @@ Origem no chat do solicitante em 27/12/2026, prioridade corrente. Registro pelo 
 
 2/2 · Após o parecer, revisar condições, exemplos de linguagem, riscos, regressões e referências. Só havendo modalidade juridicamente defensável, conferir duplicidade e solicitar a implementação por uma Issue no gestor, sem aprovar desenho ou antecipar execução. O adendo prevalece no alcance multiproduto. Aceite por conclusão fundamentada, limites explícitos e verificação do encaminhamento cabível.
 
+## Complemento de 27/12/2026
+
+[Adendo 02 do solicitante](../../requests/FT-006/adendo-02.md), SHA-256 `335a504684c3c0927cbab0a60fe154fd6526aa9e28e381b5e9c4540709018728`. Estende o encaminhamento da etapa 2/2. Verificar duplicidade, abrir e conferir Issue autônoma de indicação com alternativas e restrições, sem decidir implementação. Esclarecer a possibilidade de retirar planos sem vender acesso por meio de doação. Sem alteração da Issue de doações, do RCF ou do produto.
+
+Após busca sem proposta exclusiva, [Issue #2 de indicação](https://github.com/jcempro/assinaturas-api/issues/2) · github:jcempro/assinaturas-api#2. Publicação pela CLI e releitura pela integração com estado aberto, título e corpo conferidos. A campanha independe de pagamentos. O produto pode manter a franquia gratuita comum e financiar-se por apoio espontâneo sem oferecer assinatura. A ressalva jurídica se aplica a condicionar acesso ampliado ao pagamento, mesmo chamado de doação.
+
 ## Parecer e encaminhamento
 
 Viável coexistir com doação sem retorno ou com agradecimento acessório e dispensável. O teste é manter os mesmos direitos para quem deixa de contribuir. Piso ou recorrência não resolvem o enquadramento. Se qualquer pagamento comprar funcionalidade, tratar como oferta onerosa. Não inferir afastamento do CDC para o serviço gratuito com ganho indireto. Antes de ofertar, validar recebedor, jurisdição, tributos, documentação, custos e consentimento. MP1 não comprova recorrência automática nem oferta trimestral.

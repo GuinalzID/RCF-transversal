@@ -12,6 +12,14 @@ Titular via chat, [adendo 02](../../requests/FT-007/adendo-02.md), SHA-256 a6eba
 
 3/3 Prévia interativa de teste no portal existente. WEB-BROWSER e WEB-STATIC, sem página editorial nova. Tabela, valor, opção, revisão, pagamento, espera, histórico e retorno. Manter Vite, Preact, módulos SCSS e controles HTML nativos por compatibilidade com o protótipo e ausência de custo de outra biblioteca de ícones ou formulários. Validar refluxo, teclado, dois temas e três motores. Sem UI de produção.
 
+## Resultado local · 27/12/2026
+
+3/3 concluída em teste. FT-008 aguarda validação da prévia pelo titular. Contrato e SDK c7fc528, processamento d56344a, portal e documentação 60142a3, foco e teste integrado d1c135b. Rastreabilidade 702870b, APO1–6 verificados no mapa de 116/116 entradas. A [FT-002](../FT-001/produto.md) exercitou sessão e provas com fontes sintéticas em 1d6442e.
+
+Windows, Node 24.24.0 e npm 10.9.4. Vitest 76/76 em dez arquivos. Build e comparação de 22 artefatos do SDK, Worker e portal sem divergências. O pacote passou nos consumidores NodeNext e Bundler com o mesmo SHA-512. Script principal do portal de 151.447 para 177.650 bytes (24,11 kB gzip), ante 195.470 na primeira integração. Carregamento sob demanda do apoio, 8,23 kB de JavaScript e 0,87 kB de CSS.
+
+Playwright 27/27 em 34,3 s, Chromium, Firefox e WebKit. Na redução de R$ 15 para R$ 14,99 o WebKit perdia o foco. Após correção, duas repetições das duas jornadas passaram antes da rodada completa. Corrigida a visibilidade do atalho para o conteúdo. Larguras de 320, 390, 768, 1024 e 1440 px, temas claro e escuro, verificações automáticas com axe no Chromium. Capturas locais em dist/capturas/apoio-{claro,escuro}{320,1440}.png. Sem certificação de acessibilidade. Sessão e provedor simulados, sem cobrança, implantação, migração remota ou publicação.
+
 ## Verificação normativa
 
 FT-007, RCF §12 APO1–6. Acréscimo de 3.808 bytes (cerca de 950 tokens estimados a quatro bytes por token) na mesma leitura, seis contratos novos de escolha, fronteiras, pagamento e validação. Sem substituição das 91 entradas anteriores. Rastreio oficial validou 97/97. Módulos alcançáveis e alvos relativos presentes. Não antecipar ativação da FT-008. A correção independente de E1–E3 e MP3 segue na FT-002.

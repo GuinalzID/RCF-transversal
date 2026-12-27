@@ -26,7 +26,11 @@ test("apoio livre, troca de faixa e dispensa antes da simulação", async ({
   await expect(botao("Simular contribuição")).toHaveCount(0);
   await expect(page.locator("#faixa")).toContainText("1 ano");
   await revisar.click();
+  await expect(
+    page.getByRole("heading", { name: /Total de.*15,00/ }),
+  ).toBeFocused();
   await valor.fill("14,99");
+  await expect(valor).toHaveValue("14,99");
   await expect(page.locator("#faixa")).toContainText("1 mês");
   await expect(botao("Simular contribuição")).toHaveCount(0);
   await page.getByLabel("Doar sem benefícios").check();

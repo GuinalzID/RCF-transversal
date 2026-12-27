@@ -1,5 +1,5 @@
 /* assinaturas-api · https://github.com/jcempro/assinaturas-api · RCF.md · FT-002 / FT-008 · licença pendente */
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { Cliente, Modelos } from "../sdk";
 import { centavos, faixaPara, compativel } from "../dominio/apoio";
 import { css, data, dinheiro, Mensagem } from "../ui/componentes";
@@ -125,7 +125,8 @@ export function Apoio({
   useEffect(() => {
     void atualizar();
   }, [cliente]);
-  useEffect(() => {
+  // Mover o foco na renderização da revisão, antes que uma nova edição comece.
+  useLayoutEffect(() => {
     if (revista || envio) foco.current?.focus();
   }, [revista, envio]);
   /** O botão de retorno do provedor nunca concede acesso. */

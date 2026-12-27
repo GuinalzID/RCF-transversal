@@ -6,6 +6,8 @@ Titular via chat, [adendo 02](../../requests/FT-007/adendo-02.md), SHA-256 a6eba
 
 1/3 Implementar e testar contrato aditivo, política optativa e escolha em unidades menores. 2/3 Após contrato, persistir aceite isolado, reutilizar conciliação e validar recibo, reversão e recuperação. 3/3 Integrar portal e documentação, verificar jornadas, SDK empacotado, build e mapa. Critérios APO1–6, inclusive retirada da política sem perda de histórico. Comparar bytes dos artefatos sob a mesma configuração.
 
+1/3 Contrato v1 aditivo e regras de escolha. TypeScript e 8 testes de fronteira passaram, inclusive piso intermediário, dispensa, versão divergente e centavos. As entradas agent:git-add e agent:git-commit retornaram COMMAND_DEGRADED sem operação. Uso do Git nativo por arquivo, sem incluir a frente concorrente FT-009.
+
 ## Verificação normativa
 
 FT-007, RCF §12 APO1–6. Acréscimo de 3.808 bytes (cerca de 950 tokens estimados a quatro bytes por token) na mesma leitura, seis contratos novos de escolha, fronteiras, pagamento e validação. Sem substituição das 91 entradas anteriores. Rastreio oficial validou 97/97. Módulos alcançáveis e alvos relativos presentes. Não antecipar ativação da FT-008. A correção independente de E1–E3 e MP3 segue na FT-002.

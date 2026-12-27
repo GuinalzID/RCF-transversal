@@ -744,6 +744,183 @@
           }
         }
       }
+    },
+    "/v1/produtos/{produto}/apoios": {
+      "get": {
+        "operationId": "consultarApoios",
+        "summary": "Portal do titular. Condições disponíveis e recibos recentes.",
+        "parameters": [
+          {
+            "name": "produto",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Contexto",
+            "in": "header",
+            "required": false,
+            "description": "Seleciona a identidade a verificar. O servidor exige projeto e vínculo compatíveis.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "aplicativo",
+                "portal"
+              ],
+              "default": "aplicativo"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Apoios do titular",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Apoios"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Http400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Http401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Http403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Http404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Http409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Http429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Http503"
+          }
+        }
+      },
+      "post": {
+        "operationId": "criarApoio",
+        "summary": "Contribuição avulsa confirmada pelo titular, sem renovação.",
+        "parameters": [
+          {
+            "name": "produto",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Contexto",
+            "in": "header",
+            "required": true,
+            "description": "Seleciona a identidade a verificar. O servidor exige projeto e vínculo compatíveis.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "portal"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Apoiar"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Portal do titular. Checkout externo sem liberação.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Checkout"
+                }
+              }
+            }
+          },
+          "202": {
+            "$ref": "#/components/responses/Http202"
+          },
+          "400": {
+            "$ref": "#/components/responses/Http400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Http401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Http403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Http404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Http409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Http429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Http503"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1023,14 +1200,40 @@
         "description": "PTAX de venda, Fechamento, BRL por USD. Total em centavos de real na oferta. Empate para o par. Válida apenas no dia civil indicado em America/Sao_Paulo.",
         "additionalProperties": false,
         "properties": {
-          "centavos": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
-          "venda": { "type": "string", "pattern": "^(0|[1-9][0-9]{0,5})([.][0-9]{1,10})?$" },
-          "dia": { "type": "string", "format": "date" },
-          "competencia": { "type": "string", "format": "date" },
-          "calendario": { "type": "string", "pattern": "^[a-zA-Z0-9._-]{1,64}$" },
-          "consultadaEm": { "type": "string", "format": "date-time" }
+          "centavos": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "venda": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,5})([.][0-9]{1,10})?$"
+          },
+          "dia": {
+            "type": "string",
+            "format": "date"
+          },
+          "competencia": {
+            "type": "string",
+            "format": "date"
+          },
+          "calendario": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._-]{1,64}$"
+          },
+          "consultadaEm": {
+            "type": "string",
+            "format": "date-time"
+          }
         },
-        "required": ["centavos", "venda", "dia", "competencia", "calendario", "consultadaEm"]
+        "required": [
+          "centavos",
+          "venda",
+          "dia",
+          "competencia",
+          "calendario",
+          "consultadaEm"
+        ]
       },
       "Oferta": {
         "type": "object",
@@ -1139,7 +1342,9 @@
           "elegivel": {
             "type": "boolean"
           },
-          "referenciaUSD": { "$ref": "#/components/schemas/ReferenciaUSD" },
+          "referenciaUSD": {
+            "$ref": "#/components/schemas/ReferenciaUSD"
+          },
           "condicoes": {
             "type": "string",
             "minLength": 1,
@@ -1688,6 +1893,330 @@
           "requisicao",
           "repetivel"
         ]
+      },
+      "FaixaApoio": {
+        "type": "object",
+        "properties": {
+          "piso": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99999999999
+          },
+          "recurso": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "periodo": {
+            "type": "string",
+            "enum": [
+              "mensal",
+              "anual"
+            ]
+          }
+        },
+        "required": [
+          "piso",
+          "recurso",
+          "periodo"
+        ],
+        "additionalProperties": false
+      },
+      "PoliticaApoio": {
+        "type": "object",
+        "properties": {
+          "versaoPolitica": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "moeda": {
+            "const": "BRL"
+          },
+          "finalidade": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "pattern": "\\S"
+          },
+          "gratuito": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "pattern": "\\S"
+          },
+          "uso": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "\\S"
+          },
+          "devolucao": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "\\S"
+          },
+          "contestacao": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "\\S"
+          },
+          "meios": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "properties": {
+                "meio": {
+                  "type": "string",
+                  "enum": [
+                    "pix",
+                    "cartao"
+                  ]
+                },
+                "minimo": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 99999999999
+                },
+                "maximo": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 99999999999
+                }
+              },
+              "required": [
+                "meio",
+                "minimo",
+                "maximo"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "faixas": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/FaixaApoio"
+            }
+          }
+        },
+        "required": [
+          "versaoPolitica",
+          "moeda",
+          "finalidade",
+          "gratuito",
+          "uso",
+          "devolucao",
+          "contestacao",
+          "meios",
+          "faixas"
+        ],
+        "additionalProperties": false
+      },
+      "Apoiar": {
+        "type": "object",
+        "properties": {
+          "versaoPolitica": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "moeda": {
+            "const": "BRL"
+          },
+          "valorMenor": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99999999999
+          },
+          "meio": {
+            "type": "string",
+            "enum": [
+              "pix",
+              "cartao"
+            ]
+          },
+          "escolha": {
+            "type": "string",
+            "enum": [
+              "dispensar",
+              "receber"
+            ]
+          },
+          "piso": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99999999999
+          },
+          "aceite": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "confirmar": {
+            "const": true
+          }
+        },
+        "required": [
+          "versaoPolitica",
+          "moeda",
+          "valorMenor",
+          "meio",
+          "escolha",
+          "aceite",
+          "confirmar"
+        ],
+        "additionalProperties": false
+      },
+      "ReciboApoio": {
+        "type": "object",
+        "properties": {
+          "referencia": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "criado": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "versaoPolitica": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "moeda": {
+            "const": "BRL"
+          },
+          "valorMenor": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99999999999
+          },
+          "meio": {
+            "type": "string",
+            "enum": [
+              "pix",
+              "cartao"
+            ]
+          },
+          "escolha": {
+            "type": "string",
+            "enum": [
+              "dispensar",
+              "receber"
+            ]
+          },
+          "faixa": {
+            "$ref": "#/components/schemas/FaixaApoio"
+          },
+          "pagamento": {
+            "type": "string",
+            "enum": [
+              "pendente",
+              "confirmado",
+              "estornado"
+            ]
+          },
+          "efeito": {
+            "type": "string",
+            "enum": [
+              "pendente",
+              "dispensado",
+              "concedido",
+              "revertido",
+              "revisao"
+            ]
+          },
+          "inicio": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "fim": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "format": "date-time",
+            "pattern": "Z$"
+          }
+        },
+        "required": [
+          "referencia",
+          "criado",
+          "versaoPolitica",
+          "moeda",
+          "valorMenor",
+          "meio",
+          "escolha",
+          "pagamento",
+          "efeito"
+        ],
+        "additionalProperties": false
+      },
+      "Apoios": {
+        "type": "object",
+        "properties": {
+          "versao": {
+            "const": 1
+          },
+          "produto": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "requisicao": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "canal": {
+            "type": "object",
+            "properties": {
+              "politica": {
+                "$ref": "#/components/schemas/PoliticaApoio"
+              },
+              "responsavel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160,
+                "pattern": "\\S"
+              },
+              "aceite": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "politica",
+              "responsavel",
+              "aceite"
+            ],
+            "additionalProperties": false
+          },
+          "itens": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/ReciboApoio"
+            }
+          }
+        },
+        "required": [
+          "versao",
+          "produto",
+          "requisicao",
+          "itens"
+        ],
+        "additionalProperties": false
       }
     },
     "responses": {

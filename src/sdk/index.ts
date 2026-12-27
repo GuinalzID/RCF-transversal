@@ -233,6 +233,9 @@ export function criarCliente(config: Configuracao) {
     listarPlanos: (o: Pagina = {}) => chamar("listarPlanos", o),
     consultarDireitos: (o: Opcoes = {}) => chamar("consultarDireitos", o),
     listarAssinaturas: (o: Pagina = {}) => chamar("listarAssinaturas", o),
+    consultarApoios: (o: Opcoes = {}) => chamar("consultarApoios", o),
+    criarApoio: (dados: Modelos["Apoiar"], o: Mutacao) =>
+      chamar("criarApoio", o, dados),
     criarDesafio: (dados: Modelos["CriarDesafio"], o: Mutacao) =>
       chamar("criarDesafio", o, dados),
     verificarProva: (dados: Modelos["EnviarProva"], o: Mutacao) =>

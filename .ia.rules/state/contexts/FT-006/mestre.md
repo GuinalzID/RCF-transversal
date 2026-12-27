@@ -22,6 +22,12 @@ Após busca sem proposta exclusiva, [Issue #2 de indicação](https://github.com
 
 **Verificação.** [Issue #1 atualizada](https://github.com/jcempro/assinaturas-api/issues/1) por `gh issue edit` após 403 na integração, com conferência da versão anterior antes da escrita. Releitura confirmou estado aberto, título e corpo completos após normalização de finais de linha. A #2 permaneceu aberta e com corpo inalterado. As fontes e restrições constam da #1. Validação humana e qualquer decisão de implementar permanecem separadas.
 
+## Escolha de reciprocidade na mesma tela
+
+[Adendo 05](../../requests/FT-006/adendo-05.md), SHA-256 `3cbc4465fdd35cc32975079558fb01c39afc5f121586988e1f2ddef45c0258a3`. Atualizar e conferir a Issue #1 com uma modalidade de valor livre, acesso gratuito padrão e escolha expressa de receber ou dispensar benefícios. Piso inclusivo e teto exclusivo no próximo piso somente para a faixa beneficiada. Distinguir vigência da reciprocidade, periodicidade financeira e natureza jurídica. Preservar os pareceres anteriores compatíveis, os demais produtos e a #2.
+
+**Resultado do adendo 05.** [Issue #1](https://github.com/jcempro/assinaturas-api/issues/1) aberta e atualizada por `gh issue edit` após conferir o texto anterior. Releitura confirmou título preservado, corpo integral e manutenção das referências. USD 1 e USD 15 ilustram prazos de benefício por contribuição. A interface orienta a transição com confirmação, sem trocar cobranças. A opção sem benefícios dispensa as faixas. A escolha livre não elimina o risco de contraprestação individual. Sem mudança de produto, RCF ou Issue #2.
+
 ## Parecer e encaminhamento inicial
 
 Viável coexistir com doação sem retorno ou com agradecimento acessório e dispensável. O teste é manter os mesmos direitos para quem deixa de contribuir. Piso ou recorrência não resolvem o enquadramento. Se qualquer pagamento comprar funcionalidade, tratar como oferta onerosa. Não inferir afastamento do CDC para o serviço gratuito com ganho indireto. Antes de ofertar, validar recebedor, jurisdição, tributos, documentação, custos e consentimento. MP1 não comprova recorrência automática nem oferta trimestral.

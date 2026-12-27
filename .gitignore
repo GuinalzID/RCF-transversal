@@ -280,3 +280,10 @@ test-results/
 !/.ia.rules/state/contexts/FT-006/
 !/.ia.rules/state/contexts/FT-006/mestre.md
 !/.ia.rules/state/fronts/FT-006.ia
+!/.ia.rules/state/requests/FT-007/
+!/.ia.rules/state/requests/FT-007/request.md
+!/.ia.rules/state/requests/FT-007/adendo-01.md
+!/.ia.rules/state/contexts/FT-007/
+!/.ia.rules/state/contexts/FT-007/mestre.md
+!/.ia.rules/state/fronts/FT-007.ia
+!/.ia.rules/state/fronts/FT-008.ia

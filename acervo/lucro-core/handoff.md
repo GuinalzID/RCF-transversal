@@ -1,0 +1,6 @@
+<!-- Gerado por npm run agent:handoff. Nao editar manualmente. -->
+# Implementacoes em andamento
+
+Resumo operacional gerado de `.ia.rules/continue.ia`.
+
+Nenhuma FT em andamento.

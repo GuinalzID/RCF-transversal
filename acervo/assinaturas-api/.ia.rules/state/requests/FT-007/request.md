@@ -1,0 +1,1 @@
+Aprovo: implemente o que faltar, veja incoerências, omissões, lacunas e ineficiências e as trate proativamente de forma blindada. Erro de retorno de do pagamento, sensibilização e/ou falhas na identificação do mesmo, seja por entender como pago ou a ausência dele, mesmo havendo o oposto, deve ser tratado, blindado, e garantindo segurança e rastreio.

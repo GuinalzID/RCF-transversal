@@ -1,0 +1,103 @@
+{
+  "versao": "0.1.0-dev.0",
+  "destino": "sdk",
+  "revisao": "bb9e85f8f0376f1bbcd8a57926bafbd006161856",
+  "arquivos": [
+    {
+      "path": "README.md",
+      "bytes": 3891,
+      "sha256": "85ef3c00c61133374550b885a336ff6f7b82a6bbfa10cba5c120bdb9fabf19cd",
+      "midia": "text/plain"
+    },
+    {
+      "path": "documento.d.ts",
+      "bytes": 199,
+      "sha256": "4e217a99bd8631b87a5a23735d5ec0f97d55285e83944dee8ed751ec9ee0cee6",
+      "midia": "text/plain"
+    },
+    {
+      "path": "documento.js",
+      "bytes": 190265,
+      "sha256": "e7b2c11875c3fc0d5245f25bf3149212ca9139e5ad12dbc20cddb54ae34e462e",
+      "midia": "text/javascript"
+    },
+    {
+      "path": "gerado/api.d.ts",
+      "bytes": 33803,
+      "sha256": "266ea13c473ff939b75cd5c0dba1454cf5492c65e8a812dce0884ca4e757f7ee",
+      "midia": "text/plain"
+    },
+    {
+      "path": "gerado/rotas.d.ts",
+      "bytes": 2148,
+      "sha256": "ce17d666245abd82935a01cb45343cd7aa419c3435dc51faab2d02e86fa9bc74",
+      "midia": "text/plain"
+    },
+    {
+      "path": "hibrida.d.ts",
+      "bytes": 1979,
+      "sha256": "c1da9b227fdf63ca1f25e158ee5938e7d020b145b70e3039d05f2379a2dbc65a",
+      "midia": "text/plain"
+    },
+    {
+      "path": "hibrida.js",
+      "bytes": 251151,
+      "sha256": "d1656d8234991f378d51bcf80af8b480b2d5f6dc9d822d8d3af50cc94b23366a",
+      "midia": "text/javascript"
+    },
+    {
+      "path": "index.d.ts",
+      "bytes": 4716,
+      "sha256": "f7f595bb9b065f7e51d0bcf59147275edb335c533a925cffe8503a3c0d99059c",
+      "midia": "text/plain"
+    },
+    {
+      "path": "index.js",
+      "bytes": 203333,
+      "sha256": "2d46cd73c1a1991e672c035025cdae84dec7e5f77641905730cde93ddcb205ec",
+      "midia": "text/javascript"
+    },
+    {
+      "path": "package.json",
+      "bytes": 790,
+      "sha256": "7bbd757651b6c6e3c7b97faf4d0c826f1031645512807e19b0300bbe47a6fe85",
+      "midia": "application/json"
+    },
+    {
+      "path": "publico.d.ts",
+      "bytes": 1058,
+      "sha256": "860cebf242c679620b00d9e4a843f50dead7a123ec30ee7938d9fc6f2558d5f1",
+      "midia": "text/plain"
+    },
+    {
+      "path": "publico.js",
+      "bytes": 250093,
+      "sha256": "6395c9d237e63c5b211e647f8047eacd096344e07efca92a219ad373acc8ac21",
+      "midia": "text/javascript"
+    },
+    {
+      "path": "tipos.d.ts",
+      "bytes": 894,
+      "sha256": "df0e01653dd9e5f0ec266cbb41bdfff07f46f2d9d2df12425945a3dc9a93df81",
+      "midia": "text/plain"
+    },
+    {
+      "path": "tipos.js",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "midia": "text/javascript"
+    },
+    {
+      "path": "validacao.d.ts",
+      "bytes": 1194,
+      "sha256": "3c29ba4eb4dfff2a36902ff401a4f96055b32ce6bfdc75b5cc558638cda1b583",
+      "midia": "text/plain"
+    },
+    {
+      "path": "validacao.js",
+      "bytes": 198016,
+      "sha256": "064a5bf0be87077276fe2771be8012eb012c1db7568929828a4931fa9f1f92ec",
+      "midia": "text/javascript"
+    }
+  ]
+}

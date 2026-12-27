@@ -1,0 +1,3 @@
+Crie uma Issue específica para a reciprocidade por indicação, independente das doações, incorporando a avaliação técnica, as alternativas, os riscos e as restrições identificadas, sem antecipar decisões de implementação.
+
+Quanto ao `Não recomendo substituir assinaturas por doações que desbloqueiem os mesmos direitos funcionais. Essa configuração oferece pouca segurança para afastar o CDC e encontra uma distinção tributária expressa desfavorável.` ficou confuso para mim, pois você recomendou `doações voluntárias com benefícios simbólicos` ou seja, no uso deste, elimina-se a necessidade da assinatura, afinal, o oferecimento do serviço gratuito continua existindo em ambos, mas em ambos, é limitado.

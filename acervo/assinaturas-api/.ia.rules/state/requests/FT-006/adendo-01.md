@@ -1,0 +1,1 @@
+nota: livra.me seria um aplicativo consumidor de assinaturas, é indicado meramente como exemplo.

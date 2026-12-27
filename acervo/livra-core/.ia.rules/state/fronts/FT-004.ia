@@ -1,0 +1,10 @@
+FT-004|nome=Decisões D1–D5 e reciprocidade|tipo=implementacao_normativa|criado_em=2026-12-19T12:59:54-03:00|escopo=Técnico|status=em_andamento|prioridade=alta
+origem=.ia.rules/state/requests/FT-004/request.md e adendos 01–03
+objetivo=Validar registro histórico D1–D5, atualizado por FT-006 e FT-008. Serviços sem homologação.
+dependencias=FT-001, FT-002, FT-003, branch dev saneada c4ea354
+plano=.ia.rules/state/contexts/FT-004/mestre.md
+aceite=RCF coerente, evidências verificáveis, mapas oficiais consistentes, commit e SHA remoto antes de código.
+1/1 Homologação [concluído]
+  1/2 Conciliar decisões e exceções antes de editar [concluído]
+  2/2 Validar e publicar somente no Git privado antes de FT-005 [concluído]
+resultado=Oito módulos, decisões em docs/decisoes.md e contratos v2 preparados. 56 itens rastreados. SHA remoto b33e579392ae4fd4d2337ac04a929437c705f929 confirmado. Validação humana pendente.

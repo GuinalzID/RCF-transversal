@@ -1,0 +1,11 @@
+# Livra.me CORE · Contratos de cálculo
+
+A projeção acompanha o poder de compra até a última retirada. [Cálculos](_RCF/calculos.md) rege as fórmulas e [Núcleo](_RCF/nucleo.md) as operações, a precisão e as provas de equivalência. [Arquitetura](_RCF/arquitetura.md) e [organização](_RCF/organizacao.md) regem a distribuição e a fronteira com o [cliente web](https://github.com/livra-me/livra.me/blob/dev/RCF.md). G1 e G2 atravessam essa fronteira porque as entradas e respostas precisam manter o mesmo significado nos dois lados.
+
+As decisões D1, D2, D5–7 e D11 permanecem aplicáveis às suas operações. Dados I e homologação de interface pertencem ao cliente. Consulte a [matriz de transferência](docs/separacao.md) e o [registro anterior de decisões](https://github.com/livra-me/core/blob/0c34ff6/RCF.md). Os aceites humanos e de dispositivos físicos permanecem independentes.
+
+G1. O produto DEVE preservar contratos válidos e capacidades comprovadas. O [mandato de evolução](.ia.rules/state/requests/FT-008/adendo-20.md) exige aprimorar continuamente o núcleo mantendo como objetivo o poder de compra que X representa na data da simulação. Toda mudança depende da prova de N11 para cada data de uso ou resgate. O valor nominal necessário pode mudar. Uma resposta que atinja apenas o número X sem cobrir o objetivo real é insuficiente. Uma correção com efeito sobre resultado, interação, privacidade ou integração exige versão, comparação reproduzível, decisão explícita sobre incompatibilidade e caminho de transição. Paridade de números defeituosos não é aceite. Na dúvida conservar o legado, bloquear apenas a substituição afetada e explicitar o motivo. [PENDENTE-CODIGO]
+
+G2. Configuração global versionada, preferências de sessão e dados da execução DEVEM ser validados no mesmo contrato. A execução explícita prevalece sobre a sessão e esta sobre os padrões, sem alterar limites normativos. Registrar valores efetivos e origem. Testar conflitos, restauração e falhas sem trocar valor explícito por default. [PENDENTE-CODIGO]
+
+**Indicadores do [README](README.md).** Cada badge aponta para a fonte que comprova seu conteúdo. Mudanças em versão, distribuição ou licença exigem atualizar o indicador correspondente ou retirá-lo se perder a comprovação.

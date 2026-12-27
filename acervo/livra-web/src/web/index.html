@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR" data-paleta="%PALETA%" data-tema="%MODO%">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <script>
+    if (location.protocol === 'http:' && ['livra.me', 'www.livra.me'].includes(location.hostname)) {
+      location.replace('https://www.livra.me' + location.pathname + location.search + location.hash)
+    }
+  </script>
+  <!-- SEO:inicio -->
+  <title>Livra.me | Simulador de aposentadoria e poder de compra</title>
+  <meta name="description" content="Quanto guardar para uma viagem ou para viver de renda? Veja como a inflação afeta sua meta, dos depósitos ao último saque da aposentadoria.">
+  <meta name="application-name" content="Livra.me">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://www.livra.me/">
+  <meta property="og:site_name" content="Livra.me">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.livra.me/">
+  <meta property="og:title" content="Livra.me | Simulador de aposentadoria e poder de compra">
+  <meta property="og:description" content="Quanto guardar para uma viagem ou para viver de renda? Veja como a inflação afeta sua meta, dos depósitos ao último saque da aposentadoria.">
+  <meta property="og:image" content="https://www.livra.me/compartilhar/artes/v1-1200x630.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="E se toda segunda-feira fosse sua? Pegadas na praia ao pôr do sol. Planeje o poder de compra do primeiro depósito ao último saque.">
+  <meta property="og:image" content="https://www.livra.me/compartilhar/artes/v1-1080x1080.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1080">
+  <meta property="og:image:height" content="1080">
+  <meta property="og:image:alt" content="E se toda segunda-feira fosse sua? Pegadas na praia ao pôr do sol. Planeje o poder de compra do primeiro depósito ao último saque.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Livra.me | Simulador de aposentadoria e poder de compra">
+  <meta name="twitter:description" content="Quanto guardar para uma viagem ou para viver de renda? Veja como a inflação afeta sua meta, dos depósitos ao último saque da aposentadoria.">
+  <meta name="twitter:image" content="https://www.livra.me/compartilhar/artes/v1-1200x600.jpg">
+  <meta name="twitter:image:alt" content="E se toda segunda-feira fosse sua? Pegadas na praia ao pôr do sol. Planeje o poder de compra do primeiro depósito ao último saque.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Livra.me","url":"https://www.livra.me/","inLanguage":"pt-BR"}</script>
+  <!-- SEO:fim -->
+  <!-- Livra.me · JeanCarloEM.com · github.com/livra-me/livra.me · MPL-2.0 · RCF.md FT-005 -->
+  <link rel="icon" href="/recursos/marca.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <!-- escolha --><script>
+    {
+      const d=document.documentElement.dataset
+      d.padrao=d.paleta+' '+d.tema
+      try{
+        const p=localStorage.getItem('livra-paleta'),m=localStorage.getItem('livra-tema')
+        if(['indigo','petroleo','grafite','original'].includes(p))d.paleta=p
+        if(m==='claro'||m==='escuro')d.tema=m
+      }catch{}
+    }
+  </script><!-- fim-escolha -->
+  <link rel="stylesheet" href="./cores.css">
+  <link rel="stylesheet" href="./pagina.scss">
+</head>
+<body>
+<a class="pular" href="#calcular">Pular para o simulador</a>
+<header><a class="marca" href="#inicio"><img src="./imagens/marca.svg" width="128" height="46" alt="Livra.me"></a>
+<nav aria-label="Principal"><a href="#inicio"><svg viewBox="0 0 24 24"><path d="M3 10 12 2 21 10V21H3Z M9 21V14H15V21"/></svg>Início</a>
+<a href="#mapa"><svg viewBox="0 0 24 24"><path d="M6 19H17Q23 15 17 12H7Q1 9 7 5H17"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="5" r="3"/></svg>Objetivos</a>
+<a href="#calcular"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 7H16M8 12H9M12 12H13M16 12H17M8 17H9M12 17H13M16 17H17"/></svg>Calcular</a>
+<a href="#planos"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 17V9h3v8m3 0V4h3v13m3 0V7h3v10"/></svg><span id="nav-planos">Planos</span></a>
+<a href="#conta"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5 21V18Q12 10 19 18V21"/></svg><span id="nav-conta">Acesso</span></a></nav>
+<div class="atalhos"><a href="#ajuda" aria-label="Ajuda"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 10A3 3 0 1 1 13 12Q12 13 12 14M12 17v.1"/></svg></a>
+<!-- escolha --><button id="tema-rapido" aria-label="Ativar tema escuro"><svg viewBox="0 0 24 24"><path class="lua" d="M20 14A9 9 0 1 1 10 3 8 8 0 0 0 20 14Z"/><g class="sol"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button><!-- fim-escolha -->
+<button id="abrir-menu" aria-label="Menu" aria-controls="mais" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6H20M4 12H20M4 18H20"/></svg></button></div></header>
+<dialog id="mais" aria-labelledby="titulo-menu"><div class="barra-menu"><h2 id="titulo-menu">Menu</h2><button autofocus aria-label="Fechar menu">×</button></div>
+<div class="destinos">
+<!-- escolha --><div class="aparencia">
+<label>Paleta<select id="paleta"><option value="indigo">Índigo</option><option value="petroleo">Petróleo</option><option value="grafite">Grafite</option><option value="original">Original</option></select></label>
+<span role="status"></span></div><!-- fim-escolha -->
+<h3>Planejamento</h3>
+<a href="#calcular">Calcular</a><a href="#mapa">Objetivos</a><a href="#meus-planos">Minhas simulações</a><a href="#dados-publicos">Indicadores</a>
+<h3>Aplicativo</h3>
+<a href="#ajustes"><svg viewBox="0 0 24 24"><path d="M10 2h4l1 3 2 1 3-.5 2 3-2 2v3l2 2-2 3-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5-2-3 2-2v-3l-2-2 2-3 3 .5 2-1Z"/><circle cx="12" cy="12" r="3"/></svg>Preferências</a>
+<a href="#divulgar">Compartilhar</a><h3>Orientações</h3><a href="#porque">Por que usar?</a><a href="#ajuda">Como começar</a><a href="#estados">Ajuda por situação</a><a href="#site">Mapa do site</a>
+<a href="/leituras/" target="_blank" rel="noopener">Artigos e guias (nova aba)</a>
+<h3>Sobre o Livra.me</h3><a href="#privacidade">Privacidade</a><a href="#termos">Termos e avisos</a><a href="#sobre">Sobre e licença</a><a href="#doacao">Apoiar o projeto</a></div>
+<p class="risco">Rentabilidade passada não garante resultados futuros. Índices, taxas e rendimentos projetados são estimativas estatísticas, sem garantia.</p></dialog>
+<main>
+<div id="inicio" class="capa">
+<picture class="foto"><source type="image/avif" srcset="./imagens/praia.avif"><img fetchpriority="high" src="./imagens/praia.webp" alt="Pegadas na praia ao pôr do sol"></picture>
+<aside id="aviso-topo" hidden aria-label="Sobre as projeções"><span>Projeções são estimativas. Rendimentos passados não garantem os futuros.</span><button aria-label="Dispensar aviso por 12 horas" >×</button></aside>
+<div class="chamada"><small>INDEPENDÊNCIA FINANCEIRA</small>
+<h1>E se toda<br>segunda-feira<br><em>fosse sua?</em></h1>
+<p><b>Tomar café sem pressa. Viajar<br> sem contar os dias de férias.</b></p>
+<p>Descubra quanto guardar para viver de renda e manter seu poder de compra até o último saque.</p>
+<div class="acoes"><a class="botao" href="#calcular">Calcular</a><a class="botao secundario" href="#mapa">Saiba mais</a></div>
+<a href="#porque">Por que usar o Livra.me? →</a>
+<div class="amostra" id="amostra"></div></div></div>
+<section id="porque"><small>POR QUE USAR O LIVRA.ME?</small><h2>O sonho continua o mesmo. E o preço?</h2>
+<p>Imagine reservar R$ 6 mil para uma viagem. Se o pacote subir 5% até a partida, faltam R$ 300. O Livra.me mostra a diferença entre juntar dinheiro e ter o suficiente para ir.</p>
+<p>Com R$ 525 mensais por 12 meses, sem juros nem reajuste, você chega a R$ 6.300. Se o preço confirmado for R$ 6.600, ainda faltam R$ 300. E se só couberem R$ 450 no orçamento? Com o preço congelado em R$ 6.300, são 14 meses. Se os preços continuarem subindo, refaça a projeção.</p>
+<div class="links"><a href="#pm">Ajustar o depósito</a><a href="#nmo">Rever a data da viagem</a></div>
+<details><summary>Um centavo por mês faz diferença?</summary><p>Para chegar a R$ 1.000 em 12 meses, partindo do zero e rendendo 1% ao mês, quanto guardar? Considere preços constantes, sem impostos ou reajustes.</p>
+<table><thead><tr><th>Depósito mensal</th><th>Saldo final</th><th>Meta</th></tr></thead>
+<tbody><tr><th>R$ 78,84</th><td>R$ 999,89</td><td>Faltam R$ 0,11</td></tr><tr><th>R$ 78,85</th><td>R$ 1.000,02</td><td>Sobram R$ 0,02</td></tr></tbody></table>
+<p>Você informa a meta. O Livra.me procura o menor depósito suficiente e mostra o que aconteceria com um centavo a menos.</p></details>
+<h3>E depois do último salário?</h3><p><a href="#roteiroReal">Dos 40 aos 105 anos, acompanhe um plano completo</a> · <a href="#poder">Comparar saques</a></p><div id="renda-exemplo"></div><p>Compare o primeiro saque ao último em dinheiro de hoje. Veja quanto precisa acumular para manter o poder de compra enquanto a reserva continua rendendo e os preços mudam.</p>
+<p>Experimente mudar o prazo, o depósito ou a renda. Cada projeção depende das hipóteses que você escolher.</p><a href="#calcular" class="botao">Planejar meu objetivo</a></section>
+<section id="mapa"><small>SEUS CAMINHOS</small><h2>O que você quer conquistar?</h2>
+<p>Escolha um objetivo para explorar um exemplo. Se já tiver os valores em mãos, vá direto às perguntas.</p>
+<div class="caminhos">
+<a href="#aposentar"><svg viewBox="0 0 24 24"><path d="M7 21Q12 16 12 8L4 13Q4 6 12 8Q8 1 2 5M12 8Q15 1 22 7L15 9Q22 10 19 16L12 8M3 21H13"/></svg><span><b>Viver de renda</b>Quando posso parar de trabalhar?</span></a>
+<a href="#sonho"><svg viewBox="0 0 24 24"><path d="M3 8 7 6 13 8 18 3Q23 1 21 6L16 11 18 17 16 21 12 14 7 18V21L3 17 6 16 10 11Z"/></svg><span><b>Realizar um sonho</b>A reserva vai pagar a mesma viagem?</span></a>
+<a href="#projeto"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V4H16V7M2 12Q12 17 22 12M12 13V16"/></svg><span><b>Construir uma reserva</b>Quantos meses de liberdade ela paga?</span></a></div>
+<a href="#perguntas" class="botao">Já sei o que quero calcular</a>
+<p><a href="#porque">Veja por que o mesmo dinheiro pode comprar menos</a></p>
+<div id="perguntas"><h3>Quanto e quando?</h3><p>Escolha uma pergunta para abrir o simulador com o campo a descobrir já selecionado.</p><div class="perguntas"><div><h4>Enquanto você guarda</h4><a href="#xmf">Quanto vou acumular?</a><a href="#pm">Quanto guardar por mês?</a><a href="#nmo">Quando chego à meta?</a></div><div><h4>Na hora de usar a reserva</h4><a href="#xai">Quanto preciso ter ao me aposentar?</a><a href="#pa">Quanto posso retirar?</a><a href="#na">Por quanto tempo posso retirar?</a><a href="#nma">Quando posso me aposentar?</a></div></div><a href="#full">Abrir simulação livre</a> e escolher outro valor para descobrir.</div>
+<p>O cálculo acontece no seu aparelho. Consultar indicadores públicos requer internet. Também dá para informar as próprias taxas.</p></section>
+<div id="app"><noscript>Ative o JavaScript para simular e compartilhar.</noscript></div>
+
+<section id="ajuda"><h2>Como começar</h2><p>Escolha uma pergunta e preencha os dados conhecidos. Para descobrir outro valor, mude o campo a calcular. Digite 1000,50 para representar R$ 1.000,50. Deixe um único campo em branco se escolher a descoberta automática. A inflação descreve a variação dos preços. O rendimento descreve a variação da reserva.</p><a href="#mapa">Escolher objetivo</a>
+<details id="glossario"><summary>Como interpretar o resultado?</summary><dl>
+<dt>Saldo nominal</dt><dd>O dinheiro acumulado na data indicada.</dd><dt>Poder de compra</dt><dd>O equivalente desse saldo em preços da data do plano.</dd>
+<dt>Aporte e reajuste</dt><dd>O valor que você guarda e como ele varia. É possível manter o depósito fixo e ainda corrigir a meta pela inflação.</dd>
+<dt>Renda real constante</dt><dd>O valor em reais do saque acompanha a variação mensal dos preços. Um aumento real adicional muda esse objetivo.</dd>
+<dt>Rendimento</dt><dd>O que a reserva ganha ou perde antes do movimento de cada mês, inclusive quando você já está retirando.</dd></dl></details>
+<details><summary>Por que posso receber mais de uma resposta?</summary><p>Diferentes prazos podem atender à mesma meta. Escolha o primeiro mês suficiente, o último financiável ou a igualdade em centavos. A prova mostra os valores vizinhos.</p></details>
+<details><summary>O que acontece se faltar conexão?</summary><p>Preserve a aba e continue editando. Você pode informar taxas manuais se a consulta falhar. Para consultar indicadores, reconecte e repita a ação.</p></details></section>
+<section id="privacidade"><h2>Privacidade</h2><p>Os valores ficam nesta aba por padrão. <span id="dados-da-conta"></span> Ao dispensar o aviso da capa, o navegador guarda o horário de retorno por 12 horas. Os arquivos exportados ficam sob sua guarda, inclusive após a saída. Os cálculos ficam no aparelho. Compartilhar o aplicativo não envia os dados da simulação.</p><a href="#ajustes">Rever preferências de armazenamento</a></section>
+<section id="termos"><h2>Termos e avisos</h2><p>Simulações educativas com premissas informadas ou estimadas, sem promessa de rendimento ou cobertura vitalícia. Preços futuros e tributação efetiva podem variar. Confira as condições antes de decidir.</p><a href="#privacidade">Privacidade</a> · <a href="#sobre">Sobre o Livra.me</a></section>
+<section id="sobre"><h2>Sobre e licença</h2><p>Livra.me por <a href="https://www.jeancarloem.com">JeanCarloEM.com</a>. Marca reservada. <a href="https://github.com/livra-me/livra.me">Código próprio sob MPL-2.0</a>.</p>
+<div class="certificacao">
+<img src="./imagens/anbima-cpa.svg" width="100" height="100" alt="CPA — Certificado Profissional Anbima" loading="lazy" decoding="async">
+<div><p>Um profissional certificado pela ANBIMA desenvolve e mantém o Livra.me. A certificação é pessoal e não representa endosso ao simulador.</p>
+<a class="botao" href="https://anbimaedu.com.br/consulta-certificado?idCertificado=44283596-9957-41ea-9b09-07396d7808c3" target="_blank" rel="noopener noreferrer">Consultar certificação na ANBIMA (nova aba)</a>
+<p>Confira o status e a validade no ANBIMA Edu.</p></div></div>
+<p>Dados econômicos do Banco Central, do IBGE e das <a href="https://dados.cvm.gov.br/dataset/fi-doc-lamina">lâminas de fundos da CVM</a> (ODbL). Retornos mensais dos índices de referência em reais, consolidados pelo Livra.me. Fotografia de Juan Carlos Seoane Vigo, <a href="https://www.goodfreephotos.com/other-landscapes/footprints-in-the-sands-on-the-beach.jpg.php" rel="noreferrer">Good Free Photos (CC0)</a>. <a href="/licencas.txt">Licenças dos componentes</a>. Os autores conservam os direitos sobre cada componente.</p></section>
+
+<section id="doacao"><h2>Apoiar o projeto</h2><p>Não há campanha de doação ativa. Uma doação voluntária não compra acesso nem substitui uma assinatura.</p></section>
+</main><script type="module" src="./index.tsx"></script></body></html>

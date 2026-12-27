@@ -325,3 +325,9 @@ test-results/
 !/.ia.rules/state/contexts/FT-009/mestre.md
 !/.ia.rules/state/contexts/FT-009/viabilidade.md
 !/.ia.rules/state/fronts/FT-009.ia
+!/.ia.rules/state/requests/FT-010/
+!/.ia.rules/state/requests/FT-010/request.md
+!/.ia.rules/state/contexts/FT-010/
+!/.ia.rules/state/contexts/FT-010/mestre.md
+!/.ia.rules/state/fronts/FT-010.ia
+!/.ia.rules/state/fronts/FT-011.ia

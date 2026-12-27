@@ -5,4 +5,5 @@ Resumo operacional gerado de `.ia.rules/continue.ia`.
 
 - **FT-002** — Construção e integração. Integrar SDK, Worker e portais. Catálogo fictício em homologação. Identidade, pagamentos, provas e distribuição aguardam validação.
 - **FT-008** — Contribuições de valor livre. Integrar escolha, confirmação e benefício da Issue #1 em teste.
-- **FT-009** — CPF e consulta de benefícios. Estudo de consulta estática e privada com medições locais do D1 disponível para validação.
+- **FT-010** — Arquitetura híbrida e revalidação por produto. Normatizar consulta, identidade e distribuição e explicar a integração.
+- **FT-011** — Consulta híbrida, vínculo e comprovantes. Implementar após validação da FT-010 e autorização expressa.

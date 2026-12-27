@@ -1447,80 +1447,86 @@
     },
     {
       "artifacts": [
-        "src/portal/portal.tsx"
+        "src/worker/ambiente.ts",
+        "src/worker/pagamentos/apoios.ts"
       ],
-      "commit": "",
+      "commit": "d56344a48b7ac0b109e023585701e3bdc0bb39de",
       "ft": "FT-008",
       "id": "53df9c3cb4f09c9d792260a7",
       "line": 239,
       "rcf": "RCF.md",
       "sentenceSha256": "6b74dbfc3645da6cd44b4a98abb1bfa97d7f7629f1e44692ce11bee695cc5c01",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
       "artifacts": [
+        "src/portal/apoio.tsx",
         "src/portal/portal.tsx"
       ],
-      "commit": "",
+      "commit": "60142a32965d9427ee2637263704d46d3c221950",
       "ft": "FT-008",
       "id": "99bb778858e042be7388306d",
       "line": 241,
       "rcf": "RCF.md",
       "sentenceSha256": "d4ca411ce1ca618ef6d57d95d5c3f94efbc017fe407b08c46cf7db3c8a047534",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
       "artifacts": [
-        "src/worker/http/mutacoes.ts"
+        "src/dominio/apoio.ts",
+        "testes/apoio.test.ts"
       ],
-      "commit": "",
+      "commit": "c7fc52808937da7e2748ca01bef20cc3d393fe07",
       "ft": "FT-008",
       "id": "d8e1bae813bdb361f0ad3470",
       "line": 243,
       "rcf": "RCF.md",
       "sentenceSha256": "f6ef2a8e878a5f6334c9f307534cd22886a029527013cdef5c6cbb53ee0b9c8b",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
       "artifacts": [
+        "migracoes/d1/0005-apoios.sql",
         "src/worker/pagamentos/eventos.ts"
       ],
-      "commit": "",
+      "commit": "d56344a48b7ac0b109e023585701e3bdc0bb39de",
       "ft": "FT-008",
       "id": "a35c1a311e8b7565d50a43d6",
       "line": 245,
       "rcf": "RCF.md",
       "sentenceSha256": "5273dabc6e1e7f49a25ca1b4fdf9c5e324497808f1ebcd5347a0cc34ed98ba29",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
       "artifacts": [
-        "src/worker/pagamentos/avulsos.ts"
+        "src/worker/pagamentos/avulsos.ts",
+        "src/worker/pagamentos/eventos.ts"
       ],
-      "commit": "",
+      "commit": "d56344a48b7ac0b109e023585701e3bdc0bb39de",
       "ft": "FT-008",
       "id": "bd779d0d7fe9884cdc417887",
       "line": 247,
       "rcf": "RCF.md",
       "sentenceSha256": "be93733fe02424173898ef061e647b11976810b67e33371eb1e6c6e3e8e49407",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {
       "artifacts": [
+        "testes/mercadopago.test.ts",
         "testes/worker.test.ts"
       ],
-      "commit": "",
+      "commit": "1d6442e0fec47465ffb1da65b1ee3341f7f50690",
       "ft": "FT-008",
       "id": "3a3cce0a6013a85d35d58452",
       "line": 249,
       "rcf": "RCF.md",
       "sentenceSha256": "0c2017117d514935729acfcba788a5bbebc579bb794d2da0596d514e0012278f",
-      "state": "pending",
+      "state": "synchronized",
       "syncCommit": ""
     },
     {

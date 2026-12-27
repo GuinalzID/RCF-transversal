@@ -8,6 +8,10 @@ Titular via chat, [adendo 02](../../requests/FT-007/adendo-02.md), SHA-256 a6eba
 
 1/3 Contrato v1 aditivo e regras de escolha. TypeScript e 8 testes de fronteira passaram, inclusive piso intermediário, dispensa, versão divergente e centavos. As entradas agent:git-add e agent:git-commit retornaram COMMAND_DEGRADED sem operação. Uso do Git nativo por arquivo, sem incluir a frente concorrente FT-009.
 
+2/3 Migração 0005, aceite imutável, fila existente, pagamento sem plano, consulta de recibos e efeito seletivo. TypeScript e 71 testes em 9 arquivos passaram no Windows com Miniflare local, incluindo reentrega concorrente e estorno prévio. EACCES de loopback no isolamento, repetição com permissão local. Nenhuma migração remota.
+
+3/3 Prévia interativa de teste no portal existente. WEB-BROWSER e WEB-STATIC, sem página editorial nova. Tabela, valor, opção, revisão, pagamento, espera, histórico e retorno. Manter Vite, Preact, módulos SCSS e controles HTML nativos por compatibilidade com o protótipo e ausência de custo de outra biblioteca de ícones ou formulários. Validar refluxo, teclado, dois temas e três motores. Sem UI de produção.
+
 ## Verificação normativa
 
 FT-007, RCF §12 APO1–6. Acréscimo de 3.808 bytes (cerca de 950 tokens estimados a quatro bytes por token) na mesma leitura, seis contratos novos de escolha, fronteiras, pagamento e validação. Sem substituição das 91 entradas anteriores. Rastreio oficial validou 97/97. Módulos alcançáveis e alvos relativos presentes. Não antecipar ativação da FT-008. A correção independente de E1–E3 e MP3 segue na FT-002.

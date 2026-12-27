@@ -4,6 +4,7 @@ import { comprovar, type Evidencia } from "../../dominio/beneficios/prova";
 import { chamar, exige, iso, digest } from "../ambiente";
 import { uuid, validar } from "../../sdk/validacao";
 import { conversaoValida } from "../ptax";
+import { reservarApoio, validarApoio } from "../pagamentos/apoios";
 import { destinoMP } from "../pagamentos/perfil";
 
 /** Persiste intenção antes de qualquer chamada externa e conserva resposta sem credenciais. */
@@ -15,7 +16,11 @@ export async function alterar(
 ) {
   const { e, p, s, produto, agora } = ctx;
   const avulso = p.provedor === "mercadopago";
-  if (rota === "contratacoes" || rota.startsWith("assinaturas/"))
+  const apoio = rota === "apoios",
+    financeira = apoio || rota === "contratacoes";
+  if (apoio)
+    exige(e.AMBIENTE === "teste" && avulso && s.forte, 403, "apoio-inativo");
+  if (financeira || rota.startsWith("assinaturas/"))
     exige(s.perfil === "portal", 403, "portal");
   const db = e.DB,
     titular = s.titular,
@@ -45,7 +50,7 @@ export async function alterar(
       }>();
     exige(anterior?.impressao === impressao, 409, "chave-em-conflito");
     if (!anterior.resultado) {
-      if (avulso && rota === "contratacoes")
+      if (avulso && financeira)
         exige(
           !(await db
             .prepare(
@@ -69,7 +74,11 @@ export async function alterar(
     );
     // A sessão de pagamento é do provedor. Reconstruir apenas a referência
     // pública de uma contratação já autorizada e na mesma origem aprovada.
-    if (rota === "contratacoes" && anterior.status === 201) {
+    if (financeira && anterior.status === 201) {
+      if (apoio) {
+        exige(validar("Apoiar", entrada));
+        await validarApoio(ctx, entrada);
+      }
       exige(
         dados.origem === p.checkout &&
           dados.contratacao === anterior.id &&
@@ -87,7 +96,7 @@ export async function alterar(
             .prepare(
               `SELECT 1 FROM contratos c JOIN avulsos a
         ON a.produto=c.produto AND a.contrato=c.id
-        WHERE c.produto=? AND c.id=? AND c.titular=? AND c.estado='pendente' AND a.cobranca IS NULL`,
+        WHERE c.produto=? AND c.id=? AND c.titular=? AND c.estado='pendente' AND a.cobranca IS NULL AND a.falhas<6 AND NOT EXISTS (SELECT 1 FROM avisos_avulsos v WHERE v.produto=c.produto AND v.contrato=c.id)`,
             )
             .bind(produto, anterior.id, titular)
             .first(),
@@ -117,101 +126,110 @@ export async function alterar(
   };
   let externo = false;
   try {
-    if (rota === "contratacoes" && validar("Contratar", entrada)) {
-      const linha = await db
-        .prepare(
-          "SELECT dados FROM ofertas WHERE produto=? AND plano=? AND oferta=? AND versao=? AND inicio<=? AND (retirada IS NULL OR retirada>?)",
-        )
-        .bind(
-          produto,
-          entrada.plano,
-          entrada.oferta,
-          entrada.versaoOferta,
-          data,
-          data,
-        )
-        .first<string>("dados");
-      exige(linha, 409, "oferta-indisponivel");
-      const oferta = ofertaAtiva(JSON.parse(linha), p, agora);
-      exige(conversaoValida(oferta, p, Date.now()), 409, "preco-expirado");
-      const meio =
-        entrada.meio ??
-        (oferta.meios.length === 1 ? oferta.meios[0] : undefined);
-      exige(
-        oferta.elegivel &&
-          meio &&
-          oferta.meios.includes(meio) &&
-          oferta.valorMenor > 0,
-        409,
-        "meio-indisponivel",
-      );
-      exige(e.PAGAMENTOS, 503, "provedor-inativo");
-      if (avulso)
+    if (financeira) {
+      let meio: string;
+      let ofertaCobrada: object;
+      if (apoio) {
+        exige(validar("Apoiar", entrada));
+        meio = entrada.meio;
+        ofertaCobrada = await reservarApoio(ctx, id, entrada);
+      } else {
+        exige(validar("Contratar", entrada));
+        const linha = await db
+          .prepare(
+            "SELECT dados FROM ofertas WHERE produto=? AND plano=? AND oferta=? AND versao=? AND inicio<=? AND (retirada IS NULL OR retirada>?)",
+          )
+          .bind(
+            produto,
+            entrada.plano,
+            entrada.oferta,
+            entrada.versaoOferta,
+            data,
+            data,
+          )
+          .first<string>("dados");
+        exige(linha, 409, "oferta-indisponivel");
+        const oferta = ofertaAtiva(JSON.parse(linha), p, agora);
+        exige(conversaoValida(oferta, p, Date.now()), 409, "preco-expirado");
+        meio =
+          entrada.meio ?? (oferta.meios.length === 1 ? oferta.meios[0] : "");
         exige(
-          !(await db
-            .prepare(
-              `SELECT 1 FROM contratos c JOIN direitos d
+          oferta.elegivel &&
+            meio &&
+            oferta.meios.some((m) => m === meio) &&
+            oferta.valorMenor > 0,
+          409,
+          "meio-indisponivel",
+        );
+        exige(e.PAGAMENTOS, 503, "provedor-inativo");
+        if (avulso)
+          exige(
+            !(await db
+              .prepare(
+                `SELECT 1 FROM contratos c JOIN direitos d
         ON d.produto=c.produto AND d.titular=c.titular AND d.plano=c.plano
         WHERE c.produto=? AND c.titular=? AND c.plano=? AND c.estado='encerrado'
         AND d.tipo='assinatura' AND d.revogado IS NULL AND d.fim>? LIMIT 1`,
-            )
-            .bind(produto, titular, oferta.plano, data)
-            .first()),
-          409,
-          "periodo-vigente",
-        );
-      const inserir = db
-        .prepare(
-          `INSERT OR IGNORE INTO contratos SELECT ?,?,?,?,?,?,?,?,'pendente',NULL,NULL,? WHERE EXISTS(SELECT 1 FROM ofertas WHERE produto=? AND plano=? AND oferta=? AND versao=? AND inicio<=? AND (retirada IS NULL OR retirada>?))`,
-        )
-        .bind(
-          produto,
-          titular,
-          id,
-          oferta.plano,
-          oferta.oferta,
-          oferta.versaoOferta,
-          meio,
-          data,
-          oferta.renovacao,
-          produto,
-          oferta.plano,
-          oferta.oferta,
-          oferta.versaoOferta,
-          data,
-          data,
-        );
-      // Só uma nova intenção após o fim libera a chave única de compra.
-      // A associação e o contrato são gravados juntos, mesmo se a rede cair.
-      const insercao = avulso
-        ? (
-            await db.batch([
-              db
-                .prepare(
-                  "UPDATE contratos SET estado='encerrado' WHERE produto=? AND titular=? AND plano=? AND renovacao='manual' AND estado='ativo' AND fim<=?",
-                )
-                .bind(produto, titular, oferta.plano, data),
-              inserir,
-              db
-                .prepare(
-                  "INSERT INTO avulsos(produto,contrato,ambiente,provedor,conta,fuso,proxima) SELECT produto,id,?,?,?,?,? FROM contratos WHERE produto=? AND id=?",
-                )
-                .bind(
-                  e.AMBIENTE,
-                  p.provedor,
-                  p.conta,
-                  p.fuso,
-                  iso(agora + 300000),
-                  produto,
-                  id,
-                ),
-            ])
-          )[1]
-        : await inserir.run();
-      exige(insercao.meta.changes, 409, "contrato-existente");
+              )
+              .bind(produto, titular, oferta.plano, data)
+              .first()),
+            409,
+            "periodo-vigente",
+          );
+        const inserir = db
+          .prepare(
+            `INSERT OR IGNORE INTO contratos SELECT ?,?,?,?,?,?,?,?,'pendente',NULL,NULL,? WHERE EXISTS(SELECT 1 FROM ofertas WHERE produto=? AND plano=? AND oferta=? AND versao=? AND inicio<=? AND (retirada IS NULL OR retirada>?))`,
+          )
+          .bind(
+            produto,
+            titular,
+            id,
+            oferta.plano,
+            oferta.oferta,
+            oferta.versaoOferta,
+            meio,
+            data,
+            oferta.renovacao,
+            produto,
+            oferta.plano,
+            oferta.oferta,
+            oferta.versaoOferta,
+            data,
+            data,
+          );
+        // Só uma nova intenção após o fim libera a chave única de compra.
+        // A associação e o contrato são gravados juntos, mesmo se a rede cair.
+        const insercao = avulso
+          ? (
+              await db.batch([
+                db
+                  .prepare(
+                    "UPDATE contratos SET estado='encerrado' WHERE produto=? AND titular=? AND plano=? AND renovacao='manual' AND estado='ativo' AND fim<=?",
+                  )
+                  .bind(produto, titular, oferta.plano, data),
+                inserir,
+                db
+                  .prepare(
+                    "INSERT INTO avulsos(produto,contrato,ambiente,provedor,conta,fuso,proxima) SELECT produto,id,?,?,?,?,? FROM contratos WHERE produto=? AND id=?",
+                  )
+                  .bind(
+                    e.AMBIENTE,
+                    p.provedor,
+                    p.conta,
+                    p.fuso,
+                    iso(agora + 300000),
+                    produto,
+                    id,
+                  ),
+              ])
+            )[1]
+          : await inserir.run();
+        exige(insercao.meta.changes, 409, "contrato-existente");
+        // O provedor recebe o total BRL aceito. A taxa e o calendário ficam no gestor.
+        const { referenciaUSD: _referencia, ...total } = oferta;
+        ofertaCobrada = total;
+      }
       externo = true;
-      // O provedor recebe o total BRL aceito. A taxa e o calendário ficam no gestor.
-      const { referenciaUSD: _referencia, ...ofertaCobrada } = oferta;
       const checkout = await chamar<{
         checkout: string;
         expiraEm: string;
@@ -260,7 +278,7 @@ export async function alterar(
       const contrato = rota.split("/")[1];
       const atual = await db
         .prepare(
-          "SELECT fim FROM contratos WHERE produto=? AND titular=? AND id=? AND estado='ativo'",
+          "SELECT fim FROM contratos WHERE produto=? AND titular=? AND id=? AND plano IS NOT NULL AND estado='ativo'",
         )
         .bind(produto, titular, contrato)
         .first<string>("fim");
@@ -419,7 +437,7 @@ export async function alterar(
     if (externo) {
       // Preservar a intenção e o vínculo anterior ao POST. A referência
       // permite apurar um retorno perdido sem reenviar o pedido ao provedor.
-      if (avulso && rota === "contratacoes")
+      if (avulso && financeira)
         await db
           .prepare(
             "INSERT INTO auditoria(produto,ator,acao,motivo,instante) VALUES(?,'sistema','checkout-incerto',?,?)",

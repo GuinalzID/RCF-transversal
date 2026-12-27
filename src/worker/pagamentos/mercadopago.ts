@@ -88,8 +88,8 @@ async function preferencia(e: Cofre, d: Pedido, signal: AbortSignal) {
     uuid.test(d.contratacao) &&
       (pix || d.meio === "cartao") &&
       o.moeda === "BRL" &&
-      o.renovacao === "manual" &&
-      ["mensal", "anual"].includes(o.periodo) &&
+      ((o.renovacao === "manual" && ["mensal", "anual"].includes(o.periodo)) ||
+        (o.renovacao === "nenhuma" && o.periodo === "avulso")) &&
       Number.isSafeInteger(o.valorMenor) &&
       o.valorMenor > 0 &&
       o.valorMenor <= 99999999999,
@@ -123,7 +123,10 @@ async function preferencia(e: Cofre, d: Pedido, signal: AbortSignal) {
     items: [
       {
         id: d.produto,
-        title: "Assinatura " + d.produto + " · " + o.periodo,
+        title:
+          o.periodo === "avulso"
+            ? "Apoio avulso · " + d.produto
+            : "Assinatura " + d.produto + " · " + o.periodo,
         quantity: 1,
         currency_id: "BRL",
         unit_price: o.valorMenor / 100,

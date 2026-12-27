@@ -13,6 +13,7 @@ import {
 import { validar } from "../../sdk/validacao";
 import { notificar, conciliarAvulsos } from "./avulsos";
 import { aniversario } from "../../dominio/vigencia";
+import { lerAceite, fimApoio } from "./apoios";
 
 /** Somente o adaptador privado autentica e normaliza a mensagem original. */
 export async function receber(
@@ -100,7 +101,8 @@ export async function registrar(
   exige(
     iso(Date.parse(v.inicio)) === v.inicio &&
       iso(Date.parse(v.fim)) === v.fim &&
-      v.fim > v.inicio,
+      (v.fim > v.inicio ||
+        (v.provedor === "mercadopago" && v.fim === v.inicio)),
   );
   const {
     ambiente,
@@ -233,20 +235,38 @@ export async function aplicar(e: Ambiente, v: Evento) {
   const db = e.DB;
   const c = await db
     .prepare(
-      "SELECT c.titular,c.estado,c.plano,c.fim,o.dados FROM contratos c JOIN ofertas o USING(produto,plano,oferta,versao) WHERE c.produto=? AND c.id=?",
+      "SELECT c.titular,c.estado,c.plano,c.fim,c.meio,c.versao,b.aceite,o.dados FROM contratos c LEFT JOIN ofertas o USING(produto,plano,oferta,versao) LEFT JOIN apoios b ON b.produto=c.produto AND b.contrato=c.id WHERE c.produto=? AND c.id=?",
     )
     .bind(v.produto, v.contrato)
     .first<{
       titular: string;
       estado: string;
       plano: string;
+      meio: string;
+      versao: number;
+      aceite: string | null;
       fim: string | null;
       dados: string;
     }>();
   exige(c, 409, "pendente");
-  const oferta: Oferta = JSON.parse(c.dados);
+  const apoio = c.aceite ? lerAceite(c.aceite, c.meio, c.versao) : undefined;
+  const oferta: Pick<
+    Oferta,
+    "valorMenor" | "moeda" | "recursos" | "versaoOferta"
+  > & { periodo?: Oferta["periodo"] } = apoio
+    ? {
+        ...apoio.entrada,
+        versaoOferta: c.versao,
+        recursos: apoio.faixa ? [apoio.faixa.recurso] : [],
+        periodo: apoio.faixa?.periodo,
+      }
+    : JSON.parse(c.dados);
   exige(
-    validar("Oferta", oferta) &&
+    (apoio
+      ? c.plano === null &&
+        v.provedor === "mercadopago" &&
+        e.AMBIENTE === "teste"
+      : validar("Oferta", oferta)) &&
       oferta.valorMenor === v.valorMenor &&
       oferta.moeda === v.moeda,
     409,
@@ -276,11 +296,13 @@ export async function aplicar(e: Ambiente, v: Evento) {
         v.ambiente === "teste" &&
         v.evento === v.cobranca + "-" + v.tipo &&
         (v.tipo === "confirmado" || v.tipo === "estornado") &&
-        aniversario(
-          v.inicio,
-          oferta.periodo === "mensal" ? 1 : 12,
-          origem.fuso,
-        ) === v.fim,
+        (apoio
+          ? fimApoio(v.inicio, origem.fuso, apoio.faixa)
+          : aniversario(
+              v.inicio,
+              oferta.periodo === "mensal" ? 1 : 12,
+              origem.fuso,
+            )) === v.fim,
       409,
       "origem-divergente",
     );
@@ -295,6 +317,15 @@ export async function aplicar(e: Ambiente, v: Evento) {
           .bind(v.produto, v.contrato),
       );
   }
+  // A dispensa encerra a reserva com recibo, sem produzir ou revogar direitos.
+  if (apoio && !apoio.faixa && pagou)
+    lista.push(
+      db
+        .prepare(
+          "UPDATE contratos SET estado='concluido',inicio=?,fim=? WHERE produto=? AND id=? AND estado='pendente'",
+        )
+        .bind(v.inicio, v.fim, v.produto, v.contrato),
+    );
   for (const recurso of oferta.recursos) {
     const k = chaves(v, c.titular, recurso);
     const [credito, id, estorno] = await Promise.all(
@@ -310,7 +341,7 @@ export async function aplicar(e: Ambiente, v: Evento) {
       lista.push(
         db
           .prepare(
-            `INSERT INTO direitos SELECT ?,?,?,?,'assinatura',?,?,?,NULL,?
+            `INSERT INTO direitos SELECT ?,?,?,?,?,?,?,?,NULL,?
  WHERE EXISTS(SELECT 1 FROM efeitos WHERE produto=? AND id=? AND evento=?)
  AND NOT EXISTS(SELECT 1 FROM efeitos WHERE produto=? AND id=?)
  AND NOT EXISTS(SELECT 1 FROM eventos WHERE ambiente=? AND provedor='mercadopago' AND conta=? AND evento=? AND ?='mercadopago')
@@ -322,7 +353,8 @@ export async function aplicar(e: Ambiente, v: Evento) {
             c.titular,
             recurso,
             credito,
-            c.plano,
+            apoio ? "apoio" : "assinatura",
+            apoio ? "apoio" : c.plano,
             v.inicio,
             v.fim,
             String(oferta.versaoOferta),
@@ -342,9 +374,10 @@ export async function aplicar(e: Ambiente, v: Evento) {
       lista.push(
         db
           .prepare(
-            `UPDATE contratos SET estado='ativo',inicio=COALESCE(inicio,?),fim=MAX(COALESCE(fim,''),?) WHERE produto=? AND id=? AND estado IN ('ativo','pendente') AND EXISTS(SELECT 1 FROM direitos WHERE produto=? AND titular=? AND recurso=? AND referencia=? AND revogado IS NULL)`,
+            `UPDATE contratos SET estado=?,inicio=COALESCE(inicio,?),fim=MAX(COALESCE(fim,''),?) WHERE produto=? AND id=? AND estado IN ('ativo','pendente') AND EXISTS(SELECT 1 FROM direitos WHERE produto=? AND titular=? AND recurso=? AND referencia=? AND revogado IS NULL)`,
           )
           .bind(
+            apoio ? "concluido" : "ativo",
             v.inicio,
             v.fim,
             v.produto,
@@ -390,8 +423,9 @@ export async function aplicar(e: Ambiente, v: Evento) {
   const resultado = verificar
     ? `CASE WHEN
       EXISTS (SELECT 1 FROM eventos WHERE ambiente=? AND provedor=? AND conta=? AND evento=?)
-      OR (SELECT count(*) FROM direitos d WHERE d.produto=? AND d.titular=? AND d.revogado IS NULL
-          AND d.referencia IN (SELECT value FROM json_each(?)))=?
+      OR (CASE WHEN ?=0 THEN EXISTS (SELECT 1 FROM contratos WHERE produto=? AND id=? AND plano IS NULL AND estado='concluido')
+      ELSE (SELECT count(*) FROM direitos d WHERE d.produto=? AND d.titular=? AND d.revogado IS NULL
+          AND d.referencia IN (SELECT value FROM json_each(?)))=? END)
       THEN 'aplicado' ELSE 'revisao' END`
     : "'aplicado'";
   lista.push(
@@ -408,6 +442,9 @@ export async function aplicar(e: Ambiente, v: Evento) {
               v.provedor,
               v.conta,
               v.cobranca + "-estornado",
+              referencias.length,
+              v.produto,
+              v.contrato,
               v.produto,
               c.titular,
               JSON.stringify(referencias),
@@ -490,7 +527,8 @@ export async function processar(e: Ambiente, alvo?: Evento) {
           v.valorMenor > 0 &&
           iso(Date.parse(v.inicio)) === v.inicio &&
           iso(Date.parse(v.fim)) === v.fim &&
-          v.fim > v.inicio,
+          (v.fim > v.inicio ||
+            (v.provedor === "mercadopago" && v.fim === v.inicio)),
         409,
       );
       integro = true;

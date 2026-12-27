@@ -33,6 +33,14 @@ export type Politica = {
   tarifas: Partial<Record<Oferta["meios"][number], Tarifa>>;
   homologado: boolean;
   validadeSegundos: number;
+  apoio?: {
+    publicado: true;
+    produto: string;
+    ambiente: "teste";
+    canal: "web";
+    autorizacoes: { juridica: true; fiscal: true; provedor: true; loja: true };
+    politica: import("../sdk/tipos").Modelos["PoliticaApoio"];
+  };
   bonus?: {
     rede: string;
     formato: string;
@@ -63,7 +71,7 @@ export function exige(
 export function politica(p: Politica, ambiente: string) {
   if (p && p.moeda === undefined) p = { ...p, moeda: "BRL" };
   const campos =
-    "ambiente origens projeto portal admin fuso responsavel recursos provedor conta checkout moeda pais canal tarifas homologado validadeSegundos bonus ptax".split(
+    "ambiente origens projeto portal admin fuso responsavel recursos provedor conta checkout moeda pais canal tarifas homologado validadeSegundos bonus ptax apoio".split(
       " ",
     );
   exige(

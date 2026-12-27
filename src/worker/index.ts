@@ -4,6 +4,7 @@ import { autenticar } from "./identidade/sessao";
 import { comando } from "./http/comandos";
 import { receber, reconciliar } from "./pagamentos/eventos";
 import { direitos, listar } from "./http/consultas";
+import { consultarApoios } from "./pagamentos/apoios";
 import { alterar } from "./http/mutacoes";
 import { operar, conta } from "./http/operacao";
 import { rotas } from "../sdk/gerado/rotas";
@@ -158,6 +159,8 @@ export async function atender(req: Request, e: Ambiente): Promise<Response> {
       );
       status = resultado.status;
       dados = resultado.dados;
+    } else if (rota === "apoios") {
+      dados = await consultarApoios({ ...ctx, s: s! });
     } else if (rota === "direitos") {
       dados = await direitos({ ...ctx, s: s! });
       exige(

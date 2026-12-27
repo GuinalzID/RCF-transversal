@@ -1,4 +1,5 @@
 /* assinaturas-api · https://github.com/jcempro/assinaturas-api · RCF.md · FT-002 · licença pendente */
+import { lerAceite, fimApoio } from "./apoios";
 import { aniversario } from "../../dominio/vigencia";
 import { lerCorpo, uuid, validar } from "../../sdk/validacao";
 import { type Ambiente, type Politica, exige, iso, Falha } from "../ambiente";
@@ -83,9 +84,10 @@ async function normalizar(
 ): Promise<Evento | undefined> {
   if (v.situacao === "sem-pagamento") return;
   const c = await e.DB.prepare(
-    `SELECT c.meio,c.criado,o.dados,a.fuso,c.plano,c.oferta,c.versao FROM avulsos a
+    `SELECT c.meio,c.criado,b.aceite,o.dados,a.fuso,c.plano,c.oferta,c.versao FROM avulsos a
     JOIN contratos c ON a.produto=c.produto AND a.contrato=c.id
-    JOIN ofertas o ON o.produto=c.produto AND o.plano=c.plano AND o.oferta=c.oferta AND o.versao=c.versao
+    LEFT JOIN apoios b ON b.produto=c.produto AND b.contrato=c.id
+    LEFT JOIN ofertas o ON o.produto=c.produto AND o.plano=c.plano AND o.oferta=c.oferta AND o.versao=c.versao
     WHERE a.produto=? AND a.contrato=? AND a.ambiente=? AND a.provedor=? AND a.conta=?`,
   )
     .bind(produto, v.contrato, e.AMBIENTE, p.provedor, p.conta)
@@ -93,6 +95,7 @@ async function normalizar(
       meio: string;
       criado: string;
       dados: string;
+      aceite: string | null;
       fuso: string;
       plano: string;
       oferta: string;
@@ -122,22 +125,33 @@ async function normalizar(
     409,
     "escopo",
   );
-  const o = JSON.parse(c.dados);
-  exige(
-    validar("Oferta", o) &&
-      o.plano === c.plano &&
-      o.oferta === c.oferta &&
-      o.versaoOferta === c.versao &&
-      o.meios.some((meio) => meio === c.meio) &&
-      o.casas === 2 &&
-      o.valorMenor === v.valorMenor &&
-      o.moeda === "BRL" &&
-      o.renovacao === "manual" &&
-      ["mensal", "anual"].includes(o.periodo),
-    409,
-    "oferta",
-  );
-  const fim = aniversario(v.inicio, o.periodo === "mensal" ? 1 : 12, c.fuso);
+  let fim: string;
+  if (c.aceite) {
+    const { entrada, faixa } = lerAceite(c.aceite, c.meio, c.versao);
+    exige(
+      c.plano === null && entrada.valorMenor === v.valorMenor,
+      409,
+      "apoio-divergente",
+    );
+    fim = fimApoio(v.inicio, c.fuso, faixa);
+  } else {
+    const o = JSON.parse(c.dados);
+    exige(
+      validar("Oferta", o) &&
+        o.plano === c.plano &&
+        o.oferta === c.oferta &&
+        o.versaoOferta === c.versao &&
+        o.meios.some((meio) => meio === c.meio) &&
+        o.casas === 2 &&
+        o.valorMenor === v.valorMenor &&
+        o.moeda === "BRL" &&
+        o.renovacao === "manual" &&
+        ["mensal", "anual"].includes(o.periodo),
+      409,
+      "oferta",
+    );
+    fim = aniversario(v.inicio, o.periodo === "mensal" ? 1 : 12, c.fuso);
+  }
   return {
     ambiente: e.AMBIENTE,
     produto,

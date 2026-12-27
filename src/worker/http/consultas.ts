@@ -123,7 +123,7 @@ export async function listar(
       ).results
     : (
         await e.DB.prepare(
-          "SELECT id,plano,oferta,versao AS versaoOferta,inicio,fim,estado AS situacao,renovacao,criado FROM contratos WHERE produto=? AND titular=? AND id>? ORDER BY id LIMIT ?",
+          "SELECT id,plano,oferta,versao AS versaoOferta,inicio,fim,estado AS situacao,renovacao,criado FROM contratos WHERE produto=? AND titular=? AND plano IS NOT NULL AND id>? ORDER BY id LIMIT ?",
         )
           .bind(produto, s!.titular, ultima, limite + 1)
           .all<{

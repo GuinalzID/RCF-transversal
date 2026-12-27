@@ -186,7 +186,13 @@ beforeAll(async () => {
       },
     },
   };
-  const sql = ["0001-gestor", "0002-controle", "0003-avulsos", "0004-rodadas"]
+  const sql = [
+    "0001-gestor",
+    "0002-controle",
+    "0003-avulsos",
+    "0004-rodadas",
+    "0005-apoios",
+  ]
     .map((nome) => readFileSync("migracoes/d1/" + nome + ".sql", "utf8"))
     .join("\n")
     .replace(/^--.*$/gm, "")
@@ -1003,6 +1009,174 @@ it("estorno durável antes do processamento impede até concessão transitória"
     ).first("n"),
   ).toBe(0);
 }, 30000);
+
+/** APO1–6. Uma mesma quantia percorre o mesmo fluxo financeiro com efeitos diferentes. */
+it.each(["dispensar", "receber", "inversao"])(
+  "apoio %s sem plano, sem cobrança repetida e com reversão isolada",
+  async (modo) => {
+    const produto = "apoio-" + modo,
+      politica = await produtoMP(produto),
+      db = e.DB;
+    const apoio = {
+      produto,
+      ambiente: "teste",
+      canal: "web",
+      publicado: true,
+      autorizacoes: {
+        juridica: true,
+        fiscal: true,
+        loja: true,
+        provedor: true,
+      },
+      politica: {
+        versaoPolitica: 1,
+        moeda: "BRL",
+        gratuito: "Leitura",
+        uso: "Arquivo",
+        finalidade: "Acervo",
+        contestacao: "Suporte",
+        devolucao: "Solicitar",
+        meios: [{ meio: "pix", minimo: 200, maximo: 5000 }],
+        faixas: [
+          { piso: 300, periodo: "mensal", recurso: "caderno" },
+          { piso: 1500, periodo: "anual", recurso: "caderno" },
+        ],
+      },
+    };
+    const configurar = (a: unknown) =>
+      db
+        .prepare(
+          "UPDATE produtos SET configuracao=?,revisao=revisao+1 WHERE produto=?",
+        )
+        .bind(JSON.stringify({ ...politica, apoio: a }), produto)
+        .run();
+    const listar = async () =>
+      (await pedir("apoios", undefined, undefined, produto)).body;
+    const chave = crypto.randomUUID(),
+      anterior = e.PAGAMENTOS;
+    const enviar = vi.fn(async (req: Request) => {
+      const v = (await req.json()) as any;
+      expect(v.oferta).toEqual({
+        valorMenor: 1500,
+        moeda: "BRL",
+        renovacao: "nenhuma",
+        periodo: "avulso",
+      });
+      if (modo === "inversao") throw Error("retorno perdido");
+      const preferencia = "123-" + crypto.randomUUID();
+      return Response.json({
+        preferencia,
+        expiraEm: fim,
+        checkout: origemMP + "/checkout/v1/redirect?pref_id=" + preferencia,
+      });
+    });
+    e.PAGAMENTOS = { fetch: enviar };
+    try {
+      await configurar({ ...apoio, autorizacoes: {} });
+      expect(await listar()).toMatchObject({ itens: [] });
+      expect((await listar()).canal).toBeUndefined();
+      await configurar(apoio);
+      const { aceite } = (await listar()).canal;
+      const dados = {
+        meio: "pix",
+        valorMenor: 1500,
+        moeda: "BRL",
+        versaoPolitica: 1,
+        aceite,
+        confirmar: true,
+        ...(modo === "dispensar"
+          ? { escolha: modo }
+          : { escolha: "receber", piso: 1500 }),
+      };
+      const criar = (patch = {}, k: string = chave) =>
+        pedir("apoios", { ...dados, ...patch }, k, produto);
+      for (const patch of [
+        { versaoPolitica: 2 },
+        { piso: 300 },
+        { aceite: "0".repeat(64) },
+        { valorMenor: 99 },
+      ])
+        expect((await criar(patch)).status).toBe(409);
+      expect(enviar).not.toHaveBeenCalled();
+      const primeiro = await criar();
+      expect(primeiro.status).toBe(modo === "inversao" ? 202 : 201);
+      const contrato = primeiro.body.contratacao ?? primeiro.body.operacao;
+      expect((await criar()).status).toBe(primeiro.status);
+      expect((await criar({ valorMenor: 1501 })).status).toBe(409);
+      expect((await criar({}, crypto.randomUUID())).status).toBe(409);
+      expect(enviar).toHaveBeenCalledTimes(1);
+      expect((await listar()).itens[0]).toMatchObject({
+        pagamento: "pendente",
+        referencia: contrato,
+      });
+      expect(
+        (await pedir("assinaturas", undefined, undefined, produto)).body.itens,
+      ).toEqual([]);
+      await configurar(undefined);
+      if (modo !== "inversao") expect((await criar()).status).toBe(409);
+      const pagamento = {
+        contrato,
+        conta: "123",
+        cobranca:
+          modo === "inversao" ? "897" : modo === "dispensar" ? "898" : "899",
+        inicio: new Date().toISOString(),
+        meio: "pix",
+        valorMenor: 1500,
+      };
+      const consultar = async (situacao: string, valorMenor = 1500) => {
+        await db
+          .prepare("UPDATE avulsos SET proxima=? WHERE produto=?")
+          .bind(inicio, produto)
+          .run();
+        const env = {
+          ...e,
+          PAGAMENTOS: {
+            fetch: async () =>
+              Response.json({ ...pagamento, situacao, valorMenor }),
+          },
+        };
+        await conciliarAvulsos(env, politica, produto, async (v) => {
+          await Promise.all([
+            registrar(env, politica, produto, v),
+            registrar(env, politica, produto, v),
+          ]);
+          await Promise.all([processar(env, v), processar(env, v)]);
+        });
+      };
+      await consultar("confirmado", 1499);
+      expect((await listar()).itens[0].pagamento).toBe("pendente");
+      if (modo === "inversao") await consultar("estornado");
+      await consultar("confirmado");
+      const direitos = async () =>
+        (await pedir("direitos", undefined, undefined, produto)).body;
+      expect((await direitos()).revisao).toBe(modo === "receber" ? 1 : 0);
+      const recibo = (await listar()).itens[0];
+      expect(recibo.efeito).toBe(
+        modo === "receber"
+          ? "concedido"
+          : modo === "dispensar"
+            ? "dispensado"
+            : "revertido",
+      );
+      if (modo === "receber") {
+        expect(recibo.fim).toBe(aniversario(pagamento.inicio, 12, "UTC"));
+        expect((await direitos()).recursos[0].origens[0].tipo).toBe("apoio");
+      }
+      await consultar("estornado");
+      expect((await listar()).itens[0]).toMatchObject({
+        pagamento: "estornado",
+        efeito: "revertido",
+      });
+      expect((await direitos()).revisao).toBe(modo === "receber" ? 2 : 0);
+      expect(
+        (await pedir("planos", undefined, undefined, produto)).body.ofertas,
+      ).toHaveLength(1);
+    } finally {
+      e.PAGAMENTOS = anterior;
+    }
+  },
+  30000,
+);
 
 /** MP1–3. Só a borda HTTP do provedor é fictícia. O binding, o verificador e D1 são exercitados. */
 it.each(["pix", "cartao"])(

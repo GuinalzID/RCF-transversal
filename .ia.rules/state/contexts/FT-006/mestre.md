@@ -12,7 +12,17 @@ Origem no chat do solicitante em 27/12/2026, prioridade corrente. Registro pelo 
 
 Após busca sem proposta exclusiva, [Issue #2 de indicação](https://github.com/jcempro/assinaturas-api/issues/2) · github:jcempro/assinaturas-api#2. Publicação pela CLI e releitura pela integração com estado aberto, título e corpo conferidos. A campanha independe de pagamentos. O produto pode manter a franquia gratuita comum e financiar-se por apoio espontâneo sem oferecer assinatura. A ressalva jurídica se aplica a condicionar acesso ampliado ao pagamento, mesmo chamado de doação.
 
-## Parecer e encaminhamento
+## Reavaliação solicitada em 27/12/2026
+
+[Adendo 03](../../requests/FT-006/adendo-03.md), SHA-256 `47619237ecd165d55da2a1f7f5442f1fe4dd998253d14f724d5099867e376b1b`. A hipótese nova é um núcleo livre sob MPL 2.0, integrado a uma interface pronta com franquia gratuita e ampliação por contribuição financeira ou não financeira, sem assinaturas. Tratar arquitetura e licença do exemplo como premissas declaradas. Reexaminar efeitos civis, autorais, tributários e de consumo, limites da prova de liberalidade e exigibilidade das vantagens. Havendo modelo viável, atualizar e conferir a Issue #1 sem interferir na #2 ou decidir implementação. Preservar apoio puro, contratos anteriores e independência por produto.
+
+[Adendo 04](../../requests/FT-006/adendo-04.md), SHA-256 `ea352f6d6c53843f5d530767e64f94ddee4aa8a94f6b82a170db80303e731e92`. Preferir convite acolhedor e explicar ao lado o que se recebe. “Doe e obtenha benefícios” sugere uma promessa. Para apoio que oferece uma vantagem funcional, indicar quantidade, valor ou critério de escolha, prazo e condições antes do aceite.
+
+**Conclusão vigente para os adendos 03 e 04.** Viável em princípio um produto sem assinatura que amplie a franquia por contribuição financeira avulsa ou ação verificável, assumindo o regime jurídico de cada origem. A MPL 2.0 protege o acesso ao fonte coberto nos termos da licença. A liberdade de executar outra cópia não comprova liberalidade no acesso à interface oficial. A ampliação individual prometida em troca de contribuição tem forte caráter oneroso. Manter modalidade de doação sem essa contrapartida. Examinar caso a caso eventual encargo acessório, obrigação de recompensa, CDC, tributação, privacidade e políticas dos canais. O exemplo é premissa do solicitante, sem auditoria da distribuição ou homologação.
+
+**Verificação.** [Issue #1 atualizada](https://github.com/jcempro/assinaturas-api/issues/1) por `gh issue edit` após 403 na integração, com conferência da versão anterior antes da escrita. Releitura confirmou estado aberto, título e corpo completos após normalização de finais de linha. A #2 permaneceu aberta e com corpo inalterado. As fontes e restrições constam da #1. Validação humana e qualquer decisão de implementar permanecem separadas.
+
+## Parecer e encaminhamento inicial
 
 Viável coexistir com doação sem retorno ou com agradecimento acessório e dispensável. O teste é manter os mesmos direitos para quem deixa de contribuir. Piso ou recorrência não resolvem o enquadramento. Se qualquer pagamento comprar funcionalidade, tratar como oferta onerosa. Não inferir afastamento do CDC para o serviço gratuito com ganho indireto. Antes de ofertar, validar recebedor, jurisdição, tributos, documentação, custos e consentimento. MP1 não comprova recorrência automática nem oferta trimestral.
 

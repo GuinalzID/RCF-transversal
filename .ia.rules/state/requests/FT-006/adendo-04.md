@@ -1,0 +1,1 @@
+usar `Se pagar garante mais usos na interface oficial` soa forte, mas a ideia é utilizar um linguajar apropriado para doação. Doe, e obtenha benefícios.

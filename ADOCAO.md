@@ -120,3 +120,15 @@ A tabela de origens acima retrata a captura. Os estados abaixo registram o avan�
 A [issue de apoio](https://github.com/jcempro/assinaturas-api/issues/1) continua aberta para a homologação da FT-002. As FT-006, FT-007 e FT-008 preservam parecer, contrato e aceite local. A [comparação entre contas](https://github.com/GuinalzID/assinaturas/commit/7150904f7752a7b80ed6299b4a6c9146ed849070) cobre concessão e reversão sem estender o benefício a outra conta.
 
 A [avaliação de indicação](https://github.com/jcempro/assinaturas-api/issues/2#issuecomment-8135296172) foi encerrada. O [estudo e os diagramas](https://github.com/GuinalzID/assinaturas/blob/95676f2fdd632f08b989eca175049904b08c5124/docs/operacao/indicacao.md) separam a regra de X ações comprovadas por Y terceiros da primeira ativação declarada. A segunda alternativa aceita no máximo uma entrada por produto e titular interno entre URLs, sessões e ciclos. O ensaio não altera os aplicativos. Uma campanha depende de regra e retenção aprovadas, autorização do consumidor e homologação. Não há prova independente do cálculo local, distribuição, implantação ou desligamento da origem.
+
+## Adoção da primeira utilização declarada
+
+A [decisão do titular](https://github.com/GuinalzID/assinaturas/blob/1bf86003a43f7121b9c87f1beb920a20db268aa6/.ia.rules/state/requests/FT-014/request.md) resolve a escolha da regra para o gestor. A [norma IND1–4](https://github.com/GuinalzID/assinaturas/blob/d3050eda2d4a874e9132ca3a6762cd3a288aa793/RCF.md) e a implementação das FT-014 e FT-015 são posteriores ao acervo. A primeira declaração autenticada após aceite pontua uma vez por produto e titular indicado. Não existe nova pontuação por URL, ciclo ou dispositivo. Um ponto não altera o acesso pago ou gratuito.
+
+| Entrega em dev | Evidência conferida |
+| --- | --- |
+| [Assinaturas](https://github.com/GuinalzID/assinaturas/commit/d3050eda2d4a874e9132ca3a6762cd3a288aa793) | As 11 operações e seis migrações de origem permanecem. A migração 0007 e cinco operações de indicação acrescentam atribuição consentida, registro atômico, total agregado e retirada definitiva. 86 Vitest, 36 Playwright e dois Workers empacotados sem implantação |
+| [ServiceProvider](https://github.com/GuinalzID/ServiceProvider/commit/3ed9f9245b8d85e36ad62171ee93e6bec53897f6) | SDK 0.1.0-dev.2 com módulos fixados por SHA-256. Fragmento removido, transação por aba e envio assíncrono sem dados de simulação. Sete testes locais |
+| [Conta](https://github.com/GuinalzID/conta/commit/36d09643dcb99390c200b45f7714be1765354b24) | Sete testes de integração e um comparativo local. Escopo opcional, rejeição de token sem permissão e compatibilidade de leitura. Nove jornadas em três navegadores com o fluxo novo habilitado apenas no terceiro perfil sintético |
+
+Ver [roteiro de adoção, falhas e retorno](https://github.com/GuinalzID/assinaturas/blob/d3050eda2d4a874e9132ca3a6762cd3a288aa793/docs/operacao/indicacao.md). O aplicativo decide quando o primeiro uso termina. Preservar a trava do titular e a separação dos bancos por ambiente. Nenhum consumidor real foi alterado e nenhuma campanha foi publicada.

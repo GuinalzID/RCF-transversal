@@ -1,4 +1,6 @@
 FT-002|tipo=implementacao_codigo|criado_em=2026-12-27T19:57:53.7260809-03:00|status=em andamento|nome=Compatibilidade e transição entre autoridades|objetivo=Provar preservação, integração das três entregas, paridade e reversão antes de qualquer corte|depende=FT-001|detalhe=.ia.rules/state/fronts/FT-002.ia|origem=https://github.com/GuinalzID/RCF-transversal/issues/1
 1/3 Adoção local com rastreabilidade | concluído
-2/3 Ensaios de integração e falhas | em andamento
-3/3 Homologação, reversão e aceite | pendente
+2/3 Ensaios de integração e falhas | concluído
+3/3 Homologação, reversão e aceite | em andamento
+
+Adaptação dos três destinos e provas em navegadores descritas em ADOCAO.md. Aguardar homologação externa e paridade nos produtos. Não executar corte.

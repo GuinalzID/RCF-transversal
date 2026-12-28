@@ -43,6 +43,13 @@ def check():
         valor = hashlib.sha256(git("show", base + "issue.md")).hexdigest().upper()
         if valor not in git("show", base + "origem.txt").decode():
             sys.exit(f"Captura da issue {n} alterada.")
+    pasta = "HEAD:.ia.rules/state/requests/RCF-2/"
+    perfis = git("show", "HEAD:_RCF/espelhamento.md").decode()
+    for n, comentario in enumerate((None, 8133017370, 8133133025, 8133403158, 8133435144), 1):
+        nome = f"adendo-{n:02d}.md"
+        texto = git("show", pasta + nome).decode()
+        if nome not in perfis or (comentario and f"#issuecomment-{comentario}" not in texto):
+            sys.exit(f"Adendo sem vínculo com a issue 2 ou sem referência no contrato: {nome}")
     with subprocess.Popen(["git", "-C", str(ROOT), "cat-file", "--batch"],
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
         for item in items:
@@ -72,7 +79,7 @@ def check():
         process.stdin.close()
         if process.wait():
             sys.exit("Falha na leitura de objetos.")
-    print(f"Verificados {len(items)} arquivos, {len(chaves)} frentes, 2 capturas, árvore e ancestralidade de {source['commit']}.")
+    print(f"Verificados {len(items)} arquivos, {len(chaves)} frentes, 2 capturas, 5 adendos, árvore e ancestralidade de {source['commit']}.")
 
 
 if __name__ == "__main__":

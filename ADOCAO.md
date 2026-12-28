@@ -78,3 +78,29 @@ flowchart LR
 4. Em divergência, reter tráfego na versão anterior e conciliar revisões, identidade e eventos aceitos. Sem repetir débitos ou efeitos. A janela de transição exige novo inventário e backup restaurável. Até o aceite a volta consiste em manter os serviços originais, sem qualquer migração remota.
 
 As referências de planejamento do RCF foram reconferidas em [Workers](https://developers.cloudflare.com/workers/platform/limits/), [D1](https://developers.cloudflare.com/d1/platform/pricing/) e [limites de D1](https://developers.cloudflare.com/d1/platform/limits/). Não houve medição da conta de produção ou de economia paga.
+
+## Segunda verificação em dev
+
+As cinco revisões locais ainda coincidiram com o inventário. Conferidos os 19 estados de issue nas origens, as duas pontas remotas defasadas do gestor e do Livra.me web e a coincidência dos outros três. O item 3 deste repositório é [PR de preservação](https://github.com/GuinalzID/RCF-transversal/pull/3). Não houve promoção em main.
+
+| Frente e responsável | Mudança por revisão | Evidência reproduzível | Limite para o aceite |
+| --- | --- | --- | --- |
+| FT-002 · [Conta privada](https://github.com/GuinalzID/conta/commit/50634029b524b60cf463f2b328ccb5d7a00656b9) | Escolha de permanência, falha de revogação, expurgo, suspensão e Worker com limite | 7 testes Node integrados e prova de descoberta com Better Auth em D1 local. Nove jornadas de navegador em duas abas | Operador de identidade deve aprovar e prover os clientes, segredos e callbacks reais. Medir custos e perda de acesso. O laboratório não aprova substituir o adaptador |
+| FT-002 · [ServiceProvider](https://github.com/GuinalzID/ServiceProvider/commit/75a576b91b5138ecc0fdd3d659089baadbad7e6f) | Cadastro, publicação assinada, retorno automático, isolamento e franquia derivada de Livra.me com MPL-2.0 | 6 testes de SDK. Três perfis em Chromium, Firefox e WebKit via Conta. Duas abas debitam uma vez. Saída local com erro de rede e nenhuma retomada de token ao reabrir | Mantenedores dos produtos devem aprovar o vínculo, perfil e licença. Perfis sintéticos não substituem integração final de Preact e React. Não habilitar prova social sem homologação |
+| FT-013 · [Assinaturas](https://github.com/GuinalzID/assinaturas/commit/20c3118de005957f63bb94e8f6579ce0c271d8a3) | Preflight por produto e cache de 300 segundos | 80 Vitest e 33 Playwright. Lista estática com zero consultas e leitura real com uma consulta que recusa a origem desatualizada. SDK instalado em NodeNext e Bundler com mesma integridade. Três leituras estáticas e zero acessos D1 na entrega | A sessão Wrangler no cofre funcionou. A listagem remota não contém a base assinaturas-teste declarada. Não inferir outro alvo. Aguardar operador de dados, pagamento e aceite FT-011. FT-002 histórica segue em homologação |
+| FT-004 · [Espelhamento](https://github.com/GuinalzID/mirroring-from-free-to-paid/commit/fa566f7fd24fbe6004d91b3c60658cf6e2abc63c) | Destino manual, regra de mantenedor e extensões oficiais de release e publish | 15 testes Python e dois testes de hooks. actionlint 1.7.12 em três workflows. Avanço de ida e volta com a mesma árvore recuperada. Confirmação local de publish sem envio | Administração do par deve confirmar repositórios, visibilidade, licença, conteúdo e orçamento. Envio, verificação HTTP, custo e reversão reais aguardam o par e autorização no hub |
+
+Com o build dos três projetos pronto, executar na Conta `npm ci --ignore-scripts --prefix ensaio`, `npm test --prefix ensaio` e `node ensaio/navegadores.mjs`. Em espelhamento usar `node .ia.rules/scenarios/release/scripts/release-hooks.js prepare`, `node --test test-hooks.cjs` e `npm run publish -- --check`. Nada disso cria uma release ou abre o hub para publicação.
+
+### Domínios e decisão de transição
+
+A busca pelos dois nomes antigos na revisão e69e478 não encontrou correspondência no gestor. A chave portal no [cadastro do Livra.me](acervo/livra-web/config/produto.json), a [asserção de integração](acervo/livra-web/tests/integracao.test.ts) e o [contrato de planos](acervo/livra-web/_RCF/planos.md) ainda citam o domínio singular. O recorte do core preserva duas solicitações históricas, dois arquivos de protótipo e o estudo de redes. Manter a evidência intacta.
+
+| Superfície | Conferência necessária | Falha e retorno |
+| --- | --- | --- |
+| conta.id.guinalz.com | DNS, TLS, issuer, OAuth dos dois provedores, retorno de cada produto, chaves e logout | Conservar login anterior e invalidar a sessão de ensaio |
+| assinaturas.id.guinalz.com | DNS, TLS, remetentes, CSP do portal e atualização conjunta do cadastro, teste e documentação | Conservar assinatura.jcem.pro e assinaturas.jcem.pro sem encaminhar credenciais |
+| API em origem separada | Endereço homologado, CORS do produto, lista estática, Worker, D1, callbacks de pagamento e segredo por canal | Suspender promoção. Reconciliar intenções, pagamentos, estornos e revisões antes de qualquer repetição |
+| Instalação | Registro e licença aprovados, versão exclusiva, integridade, reserva de cotas em todos os projetos e pipelines de liberação | Reinstalar revisão válida e restaurar backup auditado sem eliminar eventos posteriores |
+
+O escopo atual nas organizações dos consumidores é de extração não destrutiva. O ensaio não autoriza modificar aplicativos, arquivar o gestor, provisionar a infraestrutura externa nem alterar a cobrança.

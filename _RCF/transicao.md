@@ -23,3 +23,9 @@ sequenceDiagram
 ```
 
 Cada cliente público possui origem HTTPS, retorno exato, produto, ambiente, provedores e perfil fixos. O código só vale para a transação iniciada e expira em até 60 s. ID token RS256 com nonce e audiência do cliente não autoriza a API. Exigir acesso RS256 de tipo at+jwt, emissor HTTPS de Conta, audiência da API, client_id, sub, sid, jti, perfil aplicativo, ambiente, produto, escopo e prazo máximo de 300 s. Revogação, sessão desconhecida, vínculo ausente ou falha retêm a entrega protegida. Chaves, códigos e tokens privados ficam fora de logs e estado persistente do navegador. [OIDC](https://openid.net/specs/openid-connect-core-1_0.html) · [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700) · [RFC 9068](https://www.rfc-editor.org/rfc/rfc9068).
+
+## Cadastro e entrega
+
+Fixar o cliente, o produto, a origem da distribuição e a chave de confiança no instalador. Projetar a configuração pública sem dados de provedores privados. Guardar o mapa de clientes na Conta e a relação de origens do preflight no serviço comercial. Revisões são imutáveis e crescentes. Publicar o manifesto assinado por último. Aceitar a última revisão íntegra durante uma falha parcial somente enquanto vigente. A consulta real volta a conferir origem no D1. A biblioteca controla o retorno e mantém a prova em memória.
+
+A sessão persistente da Conta requer escolha positiva e limite por cliente de até trinta dias. Sem adesão, emitir cookie de sessão. A suspensão invalida sessões e bloqueia nova entrada. A política de expurgo limpa somente dados transitórios. Preservar pares e direitos para conciliação. Gratuidade, aviso, acervo e exclusão seletiva continuam sob responsabilidade do consumidor. A franquia local é opcional e exclusiva do Livra.me.

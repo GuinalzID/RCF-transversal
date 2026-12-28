@@ -4,3 +4,5 @@ FT-002|tipo=implementacao_codigo|criado_em=2026-12-27T19:57:53.7260809-03:00|sta
 3/3 Homologação, reversão e aceite | em andamento
 
 Adaptação dos três destinos e provas em navegadores descritas em ADOCAO.md. Aguardar homologação externa e paridade nos produtos. Não executar corte.
+
+Homologação dos consumidores em ADOCAO.md. FT-035/036 do Livra.me e FT-088/089 do Lucro de Bordo concluídas em branches de teste. Seis jornadas novas, nove de compatibilidade e reversão local ao pacote padrão. Continuam pendentes os provedores, bancos e medições externos, reconciliação, reversão remota e aceite do corte.

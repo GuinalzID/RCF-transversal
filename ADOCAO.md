@@ -131,4 +131,19 @@ A [decisão do titular](https://github.com/GuinalzID/assinaturas/blob/1bf86003a4
 | [ServiceProvider](https://github.com/GuinalzID/ServiceProvider/commit/3ed9f9245b8d85e36ad62171ee93e6bec53897f6) | SDK 0.1.0-dev.2 com módulos fixados por SHA-256. Fragmento removido, transação por aba e envio assíncrono sem dados de simulação. Sete testes locais |
 | [Conta](https://github.com/GuinalzID/conta/commit/36d09643dcb99390c200b45f7714be1765354b24) | Sete testes de integração e um comparativo local. Escopo opcional, rejeição de token sem permissão e compatibilidade de leitura. Nove jornadas em três navegadores com o fluxo novo habilitado apenas no terceiro perfil sintético |
 
-Ver [roteiro de adoção, falhas e retorno](https://github.com/GuinalzID/assinaturas/blob/d3050eda2d4a874e9132ca3a6762cd3a288aa793/docs/operacao/indicacao.md). O aplicativo decide quando o primeiro uso termina. Preservar a trava do titular e a separação dos bancos por ambiente. Nenhum consumidor real foi alterado e nenhuma campanha foi publicada.
+Ver [roteiro de adoção, falhas e retorno](https://github.com/GuinalzID/assinaturas/blob/d3050eda2d4a874e9132ca3a6762cd3a288aa793/docs/operacao/indicacao.md). O aplicativo decide quando o primeiro uso termina. Preservar a trava do titular e a separação dos bancos por ambiente. Até essa revisão nenhum consumidor real havia sido alterado. A integração a seguir permanece isolada da publicação.
+
+## Homologação local nos consumidores · 27/12/2026
+
+As implementações em homologacao/guinalzid-primeiro-uso acrescentam um modo de compilação isolado. A conferência por merge-tree com as revisões locais 5e1ef80 e c16bccc não encontrou conflito textual. Não houve incorporação ou envio de commits locais de terceiros. Os pacotes padrão continuam sem painel ou chamada ao serviço de convites.
+
+| Revisão conferida | Evidência local |
+| --- | --- |
+| [Livra.me FT-035 e FT-036](https://github.com/livra-me/livra.me/blob/5141a364192779a973df2e5def3442a4cef73095/docs/guinalzid.md) | Simulador com solução única, 102 testes Vitest e sete de cache e renovação |
+| [Lucro de Bordo FT-088 e FT-089](https://github.com/LucroDeBordo/lucrodebordo/blob/31ad583dfe49a017e1c2cea4287621c4a6fade36/docs/guinalzid.md) | Cálculo explícito validado pelo planejador, 36 testes Vitest e motor conferido pelo aplicativo |
+| [ServiceProvider 0.1.0-dev.3](https://github.com/GuinalzID/ServiceProvider/commit/b3ac849a53376ade9015ef3046d21fa529e80486) | Sete testes e painel isolado por cadastro e origem, sem vincular a sessão anterior |
+| [Conta e roteiro de reprodução](https://github.com/GuinalzID/conta/blob/9add67b8c98d74a5033e964439740d159c15a97a/README.md) | Sete testes, nove jornadas de compatibilidade e seis com os dois consumidores reais no Chromium, Firefox e WebKit |
+
+Em cada aplicativo, o navegador calculou sem pontuar antes do aceite. Após o aceite, o gestor foi retido até o resultado ficar visível. Um POST sem dados de cálculo gerou um ponto, a repetição não reenviou e a retirada removeu o ponto. Foram verificados saída, rejeição de cadastro trocado, módulo ausente e retorno ao pacote padrão. Os testes usam o Worker de Assinaturas em d3050ed, identidade e vínculos sintéticos e bancos SQLite separados. Não medem custos remotos ou prova de identidade externa.
+
+A descoberta da Conta e a raiz de Assinaturas responderam HTTP 404 nas URLs consultadas e as bases conta-teste e assinaturas-teste não estavam na listagem D1 da conta disponível. Não escolher outra conta por inferência. Identificar o ambiente de teste, clientes e callbacks dos provedores e sandbox de pagamentos antes do ensaio remoto. Confirmar licenças de distribuição, tratamento da trava de unicidade após exclusão ou fusão e custos. O retorno local ao build padrão não autoriza desligar o gestor antigo. A distribuição estática ainda depende do par manual e das permissões dos operadores.

@@ -1,3 +1,6 @@
-FT-003|tipo=implementacao_normativa|criado_em=2026-12-27T19:57:53.7302218-03:00|status=pendente de validação|nome=Distribuição estática interorganizacional|objetivo=Avaliar limites e termos, isolar destino, provar concorrência, reexecução e reversão sem divulgar fontes|depende=RCF-2|detalhe=.ia.rules/state/fronts/FT-003.ia|origem=https://github.com/GuinalzID/RCF-transversal/issues/2
+FT-003|tipo=implementacao_normativa|criado_em=2026-12-27T19:57:53.7302218-03:00|status=concluído|nome=Distribuição estática interorganizacional|objetivo=Avaliar limites e termos, isolar destino, provar concorrência, reexecução e reversão sem divulgar fontes|depende=RCF-2|detalhe=.ia.rules/state/fronts/FT-003.ia|origem=https://github.com/GuinalzID/RCF-transversal/issues/2
 1/2 Reconciliação das origens e decisões | concluído
 2/2 Contrato RCF e critérios de aceite | concluído
+
+Validação técnica da norma pelo supervisor · 27/12/2026
+Estudo e contrato de distribuição conferidos com os cinco adendos em _RCF/espelhamento.md, a política de origem Free, a seleção de destino manual e as referências do mantenedor em fa566f7. Qualificação do par real na FT-004.

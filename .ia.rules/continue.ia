@@ -1,14 +1,8 @@
 # GuinalzID · RCF-transversal | https://github.com/GuinalzID/RCF-transversal | RCF.md | licença não definida
-FT-001|tipo=implementacao_normativa|criado_em=2026-12-27T19:57:53.6882745-03:00|status=pendente de validação|nome=Compatibilidade e transição entre autoridades|objetivo=Provar preservação, integração das três entregas, paridade e reversão antes de qualquer corte|depende=RCF-1|detalhe=.ia.rules/state/fronts/FT-001.ia|origem=https://github.com/GuinalzID/RCF-transversal/issues/1
-1/2 Reconciliação das origens e decisões | concluído
-2/2 Contrato RCF e critérios de aceite | concluído
 FT-002|tipo=implementacao_codigo|criado_em=2026-12-27T19:57:53.7260809-03:00|status=em andamento|nome=Compatibilidade e transição entre autoridades|objetivo=Provar preservação, integração das três entregas, paridade e reversão antes de qualquer corte|depende=FT-001|detalhe=.ia.rules/state/fronts/FT-002.ia|origem=https://github.com/GuinalzID/RCF-transversal/issues/1
 1/3 Adoção local com rastreabilidade | concluído
 2/3 Ensaios de integração e falhas | concluído
 3/3 Homologação, reversão e aceite | em andamento
-FT-003|tipo=implementacao_normativa|criado_em=2026-12-27T19:57:53.7302218-03:00|status=pendente de validação|nome=Distribuição estática interorganizacional|objetivo=Avaliar limites e termos, isolar destino, provar concorrência, reexecução e reversão sem divulgar fontes|depende=RCF-2|detalhe=.ia.rules/state/fronts/FT-003.ia|origem=https://github.com/GuinalzID/RCF-transversal/issues/2
-1/2 Reconciliação das origens e decisões | concluído
-2/2 Contrato RCF e critérios de aceite | concluído
 FT-004|tipo=implementacao_codigo|criado_em=2026-12-27T19:57:53.7337694-03:00|status=em andamento|nome=Distribuição estática interorganizacional|objetivo=Avaliar limites e termos, isolar destino, provar concorrência, reexecução e reversão sem divulgar fontes|depende=FT-003|detalhe=.ia.rules/state/fronts/FT-004.ia|origem=https://github.com/GuinalzID/RCF-transversal/issues/2
 1/3 Adoção local com rastreabilidade | concluído
 2/3 Ensaios de integração e falhas | concluído

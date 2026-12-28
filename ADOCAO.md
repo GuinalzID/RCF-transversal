@@ -2,7 +2,7 @@
 
 Revisão de 27/12/2026. [Acervo original](PRESERVACAO.md) · [perfil 1](_RCF/transicao.md) · [frentes](handoff.md) · [matriz por origem](frentes.json). A autoridade do contrato é o [RCF](RCF.md). Nenhuma prova local autoriza corte, mudança de cobrança ou arquivamento.
 
-## O que foi transportado
+## O que foi transportado na captura inicial
 
 | Requisito e ativo | Mantenedor e revisão | Prova local | Antes do aceite |
 | --- | --- | --- | --- |
@@ -28,13 +28,13 @@ Na passagem de `jcempro/assinaturas-api@e69e478` para `GuinalzID/assinaturas@85b
 No [estado do gestor](acervo/assinaturas-api/.ia.rules/continue.ia), a FT-002 mantém homologação de provedores, D1 remoto, cotas e distribuição em andamento. A FT-011 aguarda aceite da consulta híbrida após as quatro etapas locais. Os identificadores dessas frentes pertencem ao gestor e não alteram o estado das frentes homônimas do RCF transversal.
 
 
-## Ponto de controle
+## Ponto de controle da captura
 
-As cinco pontas locais conferem com [inventario.json](inventario.json). As árvores estavam limpas. Gestor e Livra.me web tinham respectivamente 30 e 4 commits locais além das remotas dev 5c21b45 e 72062c5. As três outras pontas coincidiam com dev. A primeira entrada normativa FT-001 do gestor conserva a indicação de validação humana pendente no arquivo individual. Não inferir conclusão pela ausência no resumo. FT-053 do Lucro é a transferência de uma frente, com dois documentos de origem. FT-034 do Livra.me web pertence às séries. Não confundir com a homônima do Lucro.
+As cinco pontas locais conferem com [inventario.json](inventario.json). As árvores estavam limpas. Gestor e Livra.me web tinham respectivamente 30 e 4 commits locais além das remotas dev 5c21b45 e 72062c5. As três outras pontas coincidiam com dev. A FT-001 do gestor ainda indicava validação pendente no arquivo capturado. O adendo de aceite foi reconciliado no destino conforme o registro ao final. FT-053 do Lucro é a transferência de uma frente, com dois documentos de origem. FT-034 do Livra.me web pertence às séries. Não confundir com a homônima do Lucro.
 
 Os dois TODO.ia.md de Livra.me tinham o mesmo blob 7979c33 sem itens de integração após o cabeçalho. A fila de LucroDeBordo/core 5200b5c preserva v16, painéis, despesas e separação de CORE e UI em suas origens. A transição de login do web permanece vinculada à FT-053. A fila histórica 5837386 não é um segundo ponto de execução. Não foram encontrados TODOs canônicos no gestor ou no web do Lucro.
 
-| Origem | Estado | Demanda | Tratamento |
+| Origem | Estado na captura | Demanda | Tratamento |
 | --- | --- | --- | --- |
 | [jcempro/assinaturas-api#2](https://github.com/jcempro/assinaturas-api/issues/2) | aberta | Avaliar e viabilizar reciprocidade por indicação com vínculo verificável e bônus de acesso gratuito | Indicação inativa, falta decisão e prova legítima |
 | [jcempro/assinaturas-api#1](https://github.com/jcempro/assinaturas-api/issues/1) | aberta | Implementar doações e reciprocidade funcional sem assinatura por contribuições financeiras e não financeiras | APO1–6, preservar aceite local da FT-008 e vedação de lançamento |
@@ -104,3 +104,19 @@ A busca pelos dois nomes antigos na revisão e69e478 não encontrou correspondê
 | Instalação | Registro e licença aprovados, versão exclusiva, integridade, reserva de cotas em todos os projetos e pipelines de liberação | Reinstalar revisão válida e restaurar backup auditado sem eliminar eventos posteriores |
 
 O escopo atual nas organizações dos consumidores é de extração não destrutiva. O ensaio não autoriza modificar aplicativos, arquivar o gestor, provisionar a infraestrutura externa nem alterar a cobrança.
+
+## Conciliação após o aceite local de Assinaturas
+
+A tabela de origens acima retrata a captura. Os estados abaixo registram o avanço em dev sem modificar o acervo. A FT-001 do gestor já tinha aceite no adendo 03. A [retificação histórica](https://github.com/GuinalzID/assinaturas/commit/b40a6646de89e3a30e19e79a1853371157235273) e a [confirmação da FT-011](https://github.com/GuinalzID/assinaturas/blob/299de7c24a04a1833b605483ba885576c6f84458/.ia.rules/state/requests/FT-010/adendo-02.md) resolvem as duas pendências de aceite local.
+
+| Destino | Conclusão verificada | O que continua aberto |
+| --- | --- | --- |
+| [RCF](handoff.md) | FT-001 e FT-003 normativas, preservação das capturas e rastreabilidade | FT-002 para transição e FT-004 para o piloto |
+| [Conta](https://github.com/GuinalzID/conta/commit/98792892a12cbf271e6e321e9bc775023870c7ae) | FT-001, sete testes integrados, um comparativo e nove jornadas de navegador | FT-002 requer provedores, ambiente isolado e aceite de integração |
+| [ServiceProvider](https://github.com/GuinalzID/ServiceProvider/commit/34dae92c4a8043e7967e9446c98f992bb9725e77) | FT-001, sete testes do SDK e jornadas compartilhadas com Conta | FT-002 requer paridade nos consumidores, licença e canal de distribuição |
+| [Assinaturas](https://github.com/GuinalzID/assinaturas/commit/95676f2fdd632f08b989eca175049904b08c5124) | FT-001, FT-011 e FT-012. Build, 85 testes Vitest, 36 Playwright e empacotamento local dos dois Workers com recusa de redirecionamentos | FT-002 para homologação externa e FT-013 para transição, reconciliação e reversão |
+| [Espelhamento](https://github.com/GuinalzID/mirroring-from-free-to-paid/commit/a8d7da78414568a8f72941b133c5e580d8925747) | FT-001, quinze testes Python, dois de hooks e três workflows verificados | FT-002 requer par real criado manualmente, orçamento e autoridade sobre Publicados |
+
+A [issue de apoio](https://github.com/jcempro/assinaturas-api/issues/1) continua aberta para a homologação da FT-002. As FT-006, FT-007 e FT-008 preservam parecer, contrato e aceite local. A [comparação entre contas](https://github.com/GuinalzID/assinaturas/commit/7150904f7752a7b80ed6299b4a6c9146ed849070) cobre concessão e reversão sem estender o benefício a outra conta.
+
+A [avaliação de indicação](https://github.com/jcempro/assinaturas-api/issues/2#issuecomment-8135296172) foi encerrada. O [estudo e os diagramas](https://github.com/GuinalzID/assinaturas/blob/95676f2fdd632f08b989eca175049904b08c5124/docs/operacao/indicacao.md) separam a regra de X ações comprovadas por Y terceiros da primeira ativação declarada. A segunda alternativa aceita no máximo uma entrada por produto e titular interno entre URLs, sessões e ciclos. O ensaio não altera os aplicativos. Uma campanha depende de regra e retenção aprovadas, autorização do consumidor e homologação. Não há prova independente do cálculo local, distribuição, implantação ou desligamento da origem.
